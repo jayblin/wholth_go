@@ -21,11 +21,6 @@ function enableFormElements(form) {
         if (!input.dataset.skip_enabler) {
             input.disabled = false;
         }
-
-        if ("search" === input.type) {
-            input.focus();
-            break;
-        }
     }
 }
 
