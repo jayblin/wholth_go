@@ -486,6 +486,10 @@ details {
   margin-bottom: spacing.$sm;
   z-index: 9;
   gap: spacing.$xs;
+  background: color.$complementary-a;
+  padding: spacing.$sm;
+  border-radius: var(--s-b-r);
+  outline: 1px solid color.$primary-d;
 }
 
 #food-get-form {
