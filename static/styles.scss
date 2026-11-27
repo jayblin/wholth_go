@@ -204,6 +204,12 @@ body, label, select, input, span, p, legend, button {
   font-family: tahoma, verdana, sans-serif;
 }
 
+label {
+  display: flex;
+  align-items: center;
+  gap: spacing.$xs;
+}
+
 textarea {
   font-family: monospace;
 }
@@ -581,6 +587,10 @@ details {
       flex-wrap: wrap;
       padding: 0 spacing.$md spacing.$md spacing.$md;
     }
+  }
+
+  textarea[name="food_title"] {
+    text-align: center;
   }
 }
 

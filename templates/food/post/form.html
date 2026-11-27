@@ -22,7 +22,7 @@
         <legend>Инфа</legend>
         <label>
             Название
-            <input name="food_title" type="text" maxlength="255" value="{{.PostForm.Food.Title}}" required>
+            <textarea name="food_title" maxlength="255" rows="3" cols="24" required>{{.PostForm.Food.Title}}</textarea>
         </label>
         <input type="hidden" name="food_id" value="{{.PostForm.Food.Id}}" >
     </fieldset>
