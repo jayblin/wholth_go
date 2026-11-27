@@ -177,7 +177,7 @@ button,.button {
   color: color.$primary-e;
   outline: none;
   min-width: 2rem;
-  min-height: 2rem;
+  min-height: 4ch;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -232,7 +232,7 @@ input {
   &[type="date"],
   &[type="time"],
   &[type="password"] {
-    min-height: 2rem;
+    min-height: 4ch;
     height: fit-content;
     padding: 0 spacing.$sm;
   }
