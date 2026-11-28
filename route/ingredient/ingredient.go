@@ -68,6 +68,7 @@ func IngredientsFromRequest(query url.Values) []wholth.Ingredient {
 
 type ListIngredientsPage struct {
 	route.HtmlPage
+	util.SearchForm
 	util.PaginatableList[wholth.Ingredient]
 }
 
@@ -133,6 +134,10 @@ func ListIngredients(w http.ResponseWriter, r *http.Request) {
 			Values:     values,
 			Pagination: page.Pagination(),
 			Q:          titles_raw,
+		},
+		SearchForm: util.SearchForm{
+			Action: wholth.ROUTE_INGREDIENT_LIST,
+			Id: wholth.FORM_INGREDIENT_LIST,
 		},
 	}
 	// htmlPage.Meta.Title = "d"

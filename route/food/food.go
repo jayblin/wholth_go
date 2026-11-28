@@ -250,7 +250,7 @@ func fetchPostFoodsFormFromDb(foodId string) (wholth.PostFoodsForm, int) {
 
 	form.Food = food
 	form.RecipeStep = findRecipeStep(food.Id)
-	form.Ingredients = findIngredients(food.Id)
+	form.Ingredients.PaginatableList = findIngredients(food.Id)
 	form.Nutrients = findFoodNutrients(food.Id)
 
 	return form, http.StatusOK
@@ -353,7 +353,7 @@ func renderRecipeForm(w http.ResponseWriter, r *http.Request, page *ListFoodsPag
 }
 
 func GetRecipeForm(w http.ResponseWriter, r *http.Request) {
-	form := wholth.PostFoodsForm{}
+	form := wholth.PostFoodsFormDefault()
 
 	populateTopNutrients(&form)
 
@@ -415,22 +415,25 @@ type PostFoodsPage struct {
 	PostForm wholth.PostFoodsForm
 }
 
+func PostFoodsPageDefault() PostFoodsPage {
+	result := PostFoodsPage{}
+
+	result.PostForm = wholth.PostFoodsFormDefault()
+
+	return result
+}
+
 func postFoodsFormFromRequest(r *http.Request) wholth.PostFoodsForm {
 	r.ParseForm()
-	result := wholth.PostFoodsForm{
-		Food: wholth.Food{
-			Id:    r.PostForm.Get("food_id"),
-			Title: r.PostForm.Get("food_title"),
-		},
-		RecipeStep: wholth.RecipeStep{
-			Id:          r.PostForm.Get("recipe_step_id"),
-			Time:        r.PostForm.Get("recipe_step_time"),
-			Description: r.PostForm.Get("recipe_step_description"),
-		},
-		// Status: util.Status{},
-
-		// ResultStatus:  "",
-		// ResultMessage: "",
+	result := wholth.PostFoodsFormDefault()
+	result.Food = wholth.Food{
+		Id:    r.PostForm.Get("food_id"),
+		Title: r.PostForm.Get("food_title"),
+	}
+	result.RecipeStep = wholth.RecipeStep{
+		Id:          r.PostForm.Get("recipe_step_id"),
+		Time:        r.PostForm.Get("recipe_step_time"),
+		Description: r.PostForm.Get("recipe_step_description"),
 	}
 	result.Ingredients.Values = ingredient.IngredientsFromRequest(r.PostForm)
 	result.Nutrients.Values = nutrient.FoodNutrientsFromRequest(r.PostForm)
@@ -449,9 +452,9 @@ func postFoodsFormFromRequest(r *http.Request) wholth.PostFoodsForm {
 }
 
 func postDaFood(r *http.Request) *PostFoodsPage {
-	page := PostFoodsPage{
-		route.DefaultHtmlPage(r),
-		postFoodsFormFromRequest(r)}
+	page := PostFoodsPageDefault()
+	page.HtmlPage = route.DefaultHtmlPage(r)
+	page.PostForm = postFoodsFormFromRequest(r)
 
 	mass_initial := page.PostForm.Calibratee.MassInitial
 	mass_resultant := page.PostForm.Calibratee.MassResultant

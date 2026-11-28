@@ -21,6 +21,11 @@ import (
 
 var DEFAULT_LOCALE_ID string = "2"
 
+/** @deprecated move to routes when ready */
+const ROUTE_INGREDIENT_LIST = "/ingredient"
+/** @deprecated move to routes when ready */
+const FORM_INGREDIENT_LIST = "ingredient-list-form"
+
 func toStr(sv C.wholth_StringView) string {
 	if nil == sv.data || 0 == sv.size {
 		return ""
@@ -67,7 +72,10 @@ type PostFoodsForm struct {
 	Food        Food
 	RecipeStep  RecipeStep
 	Calibratee  Calibratee
-	Ingredients util.PaginatableList[Ingredient]
+	Ingredients struct{
+		util.SearchForm
+		util.PaginatableList[Ingredient]
+	}
 	Nutrients   util.PaginatableList[FoodNutrient]
 	Target      string
 	Action      string
@@ -78,6 +86,9 @@ type PostFoodsForm struct {
 
 func PostFoodsFormDefault() PostFoodsForm {
 	result := PostFoodsForm{}
+
+	result.Ingredients.SearchForm.Action = ROUTE_INGREDIENT_LIST
+	result.Ingredients.SearchForm.Id = FORM_INGREDIENT_LIST
 
 	return result
 }

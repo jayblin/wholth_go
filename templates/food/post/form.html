@@ -1,6 +1,6 @@
 {{block "food_post_form" .}}
 
-{{template "search_form" .PostForm.Ingredients}}
+{{template "search_form_v3" .PostForm.Ingredients}}
 
 {{template "search_form" .PostForm.Nutrients}}
 
@@ -128,7 +128,7 @@
                     <th>Название</th>
                     <th>Масса, г.</th>
                 </thead>
-                {{range .PostForm.Ingredients.Values}}
+                {{range .PostForm.Ingredients.PaginatableList.Values}}
                 <tr>
                     <td>{{.Title}}</td>
                     <td><input
@@ -144,15 +144,15 @@
         </dialog>
         {{end}}
         <legend>Ингредиенты
-            - {{len .PostForm.Ingredients.Values}}шт.
+            - {{len .PostForm.Ingredients.PaginatableList.Values}}шт.
             {{if ne "" .PostForm.Food.IngredientsMass}} - {{.PostForm.Food.IngredientsMass}}г.{{end}}</legend>
         <ul class="suggestion_list">
-        {{range .PostForm.Ingredients.Values}}
+        {{range .PostForm.Ingredients.PaginatableList.Values}}
             {{template "ingredient_list_item" .}}
         {{end}}
         </ul>
         <hr >
-        {{template "search" .PostForm.Ingredients}}
+        {{template "search_v3" .PostForm.Ingredients}}
     </fieldset>
     <fieldset id="nutrient-search">
         <legend>Нутриенты - {{len .PostForm.Nutrients.Values}}шт.</legend>
