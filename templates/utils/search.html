@@ -2,6 +2,10 @@
 <input name="affect_query" type="hidden" form="{{.EntityAlias}}-search-form" >
 {{end}}
 
+{{define "affect_query_v3"}}
+<input name="affect_query" type="hidden" form="{{.SearchForm.Id}}" >
+{{end}}
+
 {{define "search_form_attributes"}}{{end}}
 
 {{define "search_form"}}

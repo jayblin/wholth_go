@@ -22,6 +22,7 @@ import (
 
 type ListFoodsPage struct {
 	route.HtmlPage
+	util.SearchForm
 	util.PaginatableList[wholth.Food]
 	PostForm wholth.PostFoodsForm
 }
@@ -71,6 +72,9 @@ func ListFoods(w http.ResponseWriter, r *http.Request) {
 	page.Q = food_q
 	page.Values = values
 	page.Pagination = wpage.Pagination()
+
+	page.SearchForm.Id = "food-search-form"
+	page.SearchForm.Action = "/food"
 
 	if "" != q.Get("as_radio") {
 		route.RenderHtmlTemplates(
