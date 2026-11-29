@@ -10,6 +10,11 @@ import (
 	"wholth_go/cache"
 )
 
+/** @deprecated move to routes when ready */
+const ROUTE_FOOD_LIST = "/food"
+/** @deprecated move to routes when ready */
+const FORM_FOOD_LIST = "food-search-form"
+
 type Food struct {
 	Id              string
 	Title           string

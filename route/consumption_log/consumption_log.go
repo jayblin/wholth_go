@@ -14,11 +14,8 @@ import (
 	"wholth_go/wholth"
 )
 
-type DummyFoodList struct {
-	util.PaginatableList[wholth.Food]
-}
-
 type MapElement struct {
+	//TODO ADD SUM OF PROTS FATS N CARbs YAYAYAYA
 	NutrientAmountSum float64
 	Values            []wholth.ConsumptionLog
 }
@@ -26,14 +23,17 @@ type MapElement struct {
 type ListConsumptionLogsPage struct {
 	route.HtmlPage
 	util.Pagination
-	util.EntityAliasAware[wholth.ConsumptionLog]
+	util.SearchForm
 	Groups        []string
 	Map           map[string]MapElement
 	Q             string
 	PostForm      wholth.ConsumptionLogPostForm
 	ConsumedFrom  wholth.DateTime
 	ConsumedTo    wholth.DateTime
-	DummyFoodList DummyFoodList
+	FoodSearchForm struct {
+		util.SearchForm
+		util.PaginatableList[wholth.Food]
+	}
 }
 
 func ListConsumptionLogs(w http.ResponseWriter, r *http.Request) {
@@ -129,9 +129,15 @@ func ListConsumptionLogs(w http.ResponseWriter, r *http.Request) {
 		ConsumedTo:   to,
 		Map:          mapped,
 		Pagination:   page.Pagination(),
+		SearchForm: util.SearchForm{
+			Id: "consumption_log-search-form",
+			Action: "/consumption_log",
+		},
 	}
 	htmlPage.Meta.Title = "Логи"
 	htmlPage.Meta.Description = "Логи поедания"
+	htmlPage.FoodSearchForm.SearchForm.Id = wholth.FORM_FOOD_LIST
+	htmlPage.FoodSearchForm.SearchForm.Action = wholth.ROUTE_FOOD_LIST
 
 	as_subdoc := q.Get("as_subdoc")
 

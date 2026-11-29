@@ -73,8 +73,8 @@ func ListFoods(w http.ResponseWriter, r *http.Request) {
 	page.Values = values
 	page.Pagination = wpage.Pagination()
 
-	page.SearchForm.Id = "food-search-form"
-	page.SearchForm.Action = "/food"
+	page.SearchForm.Id = wholth.FORM_FOOD_LIST
+	page.SearchForm.Action = wholth.ROUTE_FOOD_LIST
 
 	if "" != q.Get("as_radio") {
 		route.RenderHtmlTemplates(

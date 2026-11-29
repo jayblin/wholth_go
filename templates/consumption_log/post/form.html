@@ -1,7 +1,9 @@
 {{define "consumption_log_post_form"}}
-{{template "search_form" .DummyFoodList}}
-<input type="hidden" name="as_radio" value="1" form="food-search-form" >
-<input type="hidden" name="limit" value="5" form="food-search-form" >
+
+{{template "search_form_v3" .FoodSearchForm}}
+
+<input type="hidden" name="as_radio" value="1" form="{{.FoodSearchForm.Id}}" >
+<input type="hidden" name="limit" value="5" form="{{.FoodSearchForm.Id}}" >
 <form 
     id="consumption_log-post-form"
     method="post"
@@ -51,7 +53,7 @@
 
     <fieldset id="food-suggestor">
         <legend>Пища</legend>
-        {{template "search" .DummyFoodList}}
+        {{template "search_v3" .FoodSearchForm}}
         {{/*
         <search>
             <button
