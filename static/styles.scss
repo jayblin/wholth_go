@@ -355,7 +355,7 @@ td {
   --status-color-bg: none;
   outline: 1px solid var(--status-color-bg) !important;
   color: var(--status-color-fg) !important;
-  background: var(--status-color-bg);
+  background: var(--status-color-bg) !important;
 
   &.nooutline {
     outline: unset !important;
@@ -770,6 +770,11 @@ select#body-parts {
         width: 8ch;
       }
     }
+  }
+
+  .divider {
+    color: color.$secondary-e;
+    background-color: color.$primary-b;
   }
 }
 

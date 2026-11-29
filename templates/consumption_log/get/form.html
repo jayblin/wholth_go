@@ -72,7 +72,7 @@ onchange="this.elements.do_query.disabled=false"
 
 <table id="consumption_log-table">
     <thead>
-        <th>//1//</th>
+        <th></th>
         <th></th>
     </thead>
     {{range $date := .Groups}}
@@ -80,7 +80,9 @@ onchange="this.elements.do_query.disabled=false"
         <td
             colspan="2"
             {{if eq 0.0 (index $.Map $date).NutrientAmountSum.Calories}}
-            class="status nooutline error"
+            class="divider status nooutline error"
+            {{else}}
+            class="divider"
             {{end}}
         >
             {{$date}} - {{(index $.Map $date).NutrientAmountSum.Calories}} К
