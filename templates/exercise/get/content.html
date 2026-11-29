@@ -1,5 +1,5 @@
 {{define "content"}}
-    {{template "search_form_v2" .}}
-    {{template "search" .}}
-    <input type="hidden" name="as_subdoc" value="1" form="exercise-search-form">
+    {{template "search_form_v3" .}}
+    {{template "search_v3" .}}
+    <input type="hidden" name="as_subdoc" value="1" form="{{.SearchForm.Id}}">
 {{end}}

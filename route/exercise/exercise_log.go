@@ -18,6 +18,9 @@ import (
 	"wholth_go/wholth"
 )
 
+const ROUTE_EXERCISE_HISTORY_LIST = "/exercise-log/exercise-with-history"
+const FORM_EXERCISE_HISTORY_LIST = "exercise-history-aware-search"
+
 type MapElement struct {
 	// NutrientAmountSum float64
 	Values []wholth.ExerciseLog
@@ -113,10 +116,8 @@ func ListExerciseLogs(w http.ResponseWriter, r *http.Request) {
 	}
 
 	page := ListExerciseLogPage{}
-	// TODO dedupe
-	// @see grep DEDUP_TASK_1
-	page.ExerciseSearch.SearchForm.Id = "exercise-history-aware-search"
-	page.ExerciseSearch.SearchForm.Action = "/exercise-log/exercise-with-history"
+	page.ExerciseSearch.SearchForm.Id = FORM_EXERCISE_HISTORY_LIST
+	page.ExerciseSearch.SearchForm.Action = ROUTE_EXERCISE_HISTORY_LIST
 	page.PaginatableList = list
 	page.Types = types
 	page.Groups = groups
@@ -512,10 +513,8 @@ func GetExercisesWithHistory(w http.ResponseWriter, r *http.Request) {
 	page.HtmlPage = route.DefaultHtmlPage(r)
 	page.Meta.Title = ""
 	page.Meta.Description = ""
-	// TODO dedupe
-	// @see grep DEDUP_TASK_1
-	page.SearchForm.Id = "exercise-history-aware-search"
-	page.SearchForm.Action = "/exercise-log/exercise-with-history"
+	page.SearchForm.Id = FORM_EXERCISE_HISTORY_LIST
+	page.SearchForm.Action = ROUTE_EXERCISE_HISTORY_LIST
 
 	history, err, sev := prepareExerciseHistory(r)
 

@@ -15,6 +15,7 @@ import (
 
 type ListExercisePage struct {
 	route.HtmlPage
+	util.SearchForm
 	util.PaginatableList[wholth.Exercise]
 }
 
@@ -38,6 +39,8 @@ func ListExercises(w http.ResponseWriter, r *http.Request) {
 		page.PaginatableList.Pagination.PageCurrent,
 	)
 	page.Meta.Description = ""
+	page.SearchForm.Id = "exercise-search-form"
+	page.SearchForm.Action = "/exercise"
 
 	q := r.URL.Query()
 
