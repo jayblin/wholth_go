@@ -26,6 +26,9 @@ type AliasableEntity interface {
 	EntityAlias() string
 }
 
+/** 
+ * @deprecated
+ */
 type EntityAliasAware[T AliasableEntity] struct {
 	Dummy T
 }

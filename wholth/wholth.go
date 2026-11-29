@@ -23,6 +23,7 @@ var DEFAULT_LOCALE_ID string = "2"
 
 /** @deprecated move to routes when ready */
 const ROUTE_INGREDIENT_LIST = "/ingredient"
+
 /** @deprecated move to routes when ready */
 const FORM_INGREDIENT_LIST = "ingredient-list-form"
 
@@ -72,13 +73,16 @@ type PostFoodsForm struct {
 	Food        Food
 	RecipeStep  RecipeStep
 	Calibratee  Calibratee
-	Ingredients struct{
+	Ingredients struct {
 		util.SearchForm
 		util.PaginatableList[Ingredient]
 	}
-	Nutrients   util.PaginatableList[FoodNutrient]
-	Target      string
-	Action      string
+	Nutrients struct {
+		util.SearchForm
+		util.PaginatableList[FoodNutrient]
+	}
+	Target string
+	Action string
 	// ResultStatus  string
 	// ResultMessage string
 	util.Status
@@ -89,6 +93,9 @@ func PostFoodsFormDefault() PostFoodsForm {
 
 	result.Ingredients.SearchForm.Action = ROUTE_INGREDIENT_LIST
 	result.Ingredients.SearchForm.Id = FORM_INGREDIENT_LIST
+
+	result.Nutrients.SearchForm.Action = ROUTE_NUTRIENT_LIST
+	result.Nutrients.SearchForm.Id = FORM_NUTRIENT_LIST
 
 	return result
 }

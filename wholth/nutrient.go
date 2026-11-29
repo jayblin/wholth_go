@@ -10,6 +10,12 @@ import (
 	"wholth_go/cache"
 )
 
+/** @deprecated move to routes when ready */
+const ROUTE_NUTRIENT_LIST = "/nutrient"
+
+/** @deprecated move to routes when ready */
+const FORM_NUTRIENT_LIST = "nutrient-list-form"
+
 type Nutrient struct {
 	Id    string
 	Title string

@@ -251,7 +251,7 @@ func fetchPostFoodsFormFromDb(foodId string) (wholth.PostFoodsForm, int) {
 	form.Food = food
 	form.RecipeStep = findRecipeStep(food.Id)
 	form.Ingredients.PaginatableList = findIngredients(food.Id)
-	form.Nutrients = findFoodNutrients(food.Id)
+	form.Nutrients.PaginatableList = findFoodNutrients(food.Id)
 
 	return form, http.StatusOK
 }

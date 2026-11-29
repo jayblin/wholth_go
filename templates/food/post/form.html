@@ -2,7 +2,7 @@
 
 {{template "search_form_v3" .PostForm.Ingredients}}
 
-{{template "search_form" .PostForm.Nutrients}}
+{{template "search_form_v3" .PostForm.Nutrients}}
 
 <form 
     id="food-post-form"
@@ -162,7 +162,7 @@
             {{end}}
         </ul>
         <hr >
-        {{template "search" .PostForm.Nutrients}}
+        {{template "search_v3" .PostForm.Nutrients}}
     </fieldset>
     <input type="hidden" name="csrf-token" value="{{.Session.CsrfToken}}" >
     <div class="controls">

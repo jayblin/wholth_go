@@ -61,6 +61,7 @@ func FoodNutrientsFromRequest(query url.Values) []wholth.FoodNutrient {
 
 type ListFoodNutrientsPage struct {
 	route.HtmlPage
+	util.SearchForm
 	util.PaginatableList[wholth.FoodNutrient]
 }
 
@@ -129,6 +130,8 @@ func ListNutrients(w http.ResponseWriter, r *http.Request) {
 			Q:          titles_raw,
 		},
 	}
+	htmlPage.SearchForm.Id = wholth.FORM_NUTRIENT_LIST 
+	htmlPage.SearchForm.Action = wholth.ROUTE_NUTRIENT_LIST 
 
 	route.RenderHtmlTemplates(
 		w,
