@@ -15,21 +15,25 @@ import (
 )
 
 type MapElement struct {
-	//TODO ADD SUM OF PROTS FATS N CARbs YAYAYAYA
-	NutrientAmountSum float64
-	Values            []wholth.ConsumptionLog
+	NutrientAmountSum struct {
+		Calories      float64
+		Proteins      float64
+		Fats          float64
+		Carbohydrates float64
+	}
+	Values []wholth.ConsumptionLog
 }
 
 type ListConsumptionLogsPage struct {
 	route.HtmlPage
 	util.Pagination
 	util.SearchForm
-	Groups        []string
-	Map           map[string]MapElement
-	Q             string
-	PostForm      wholth.ConsumptionLogPostForm
-	ConsumedFrom  wholth.DateTime
-	ConsumedTo    wholth.DateTime
+	Groups         []string
+	Map            map[string]MapElement
+	Q              string
+	PostForm       wholth.ConsumptionLogPostForm
+	ConsumedFrom   wholth.DateTime
+	ConsumedTo     wholth.DateTime
 	FoodSearchForm struct {
 		util.SearchForm
 		util.PaginatableList[wholth.Food]
@@ -94,16 +98,19 @@ func ListConsumptionLogs(w http.ResponseWriter, r *http.Request) {
 
 			if !ok {
 				entry = MapElement{
-					Values:            make([]wholth.ConsumptionLog, 0),
-					NutrientAmountSum: 0,
+					Values: make([]wholth.ConsumptionLog, 0),
 				}
 				mapped[grp] = entry
 				groups = append(groups, grp)
+				entry.NutrientAmountSum.Calories = 0
+				entry.NutrientAmountSum.Proteins = 0
+				entry.NutrientAmountSum.Fats = 0
+				entry.NutrientAmountSum.Carbohydrates = 0
 			}
 
 			if 0.0 != value.NutrientAmount {
-				entry.NutrientAmountSum += value.NutrientAmount
-				entry.NutrientAmountSum = math.RoundToEven(entry.NutrientAmountSum)
+				entry.NutrientAmountSum.Calories += value.NutrientAmount
+				entry.NutrientAmountSum.Calories = math.RoundToEven(entry.NutrientAmountSum.Calories)
 			}
 
 			entry.Values = append(entry.Values, value)
@@ -130,7 +137,7 @@ func ListConsumptionLogs(w http.ResponseWriter, r *http.Request) {
 		Map:          mapped,
 		Pagination:   page.Pagination(),
 		SearchForm: util.SearchForm{
-			Id: "consumption_log-search-form",
+			Id:     "consumption_log-search-form",
 			Action: "/consumption_log",
 		},
 	}

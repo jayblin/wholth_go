@@ -79,11 +79,11 @@ onchange="this.elements.do_query.disabled=false"
     <tr>
         <td
             colspan="2"
-            {{if eq 0.0 (index $.Map $date).NutrientAmountSum}}
+            {{if eq 0.0 (index $.Map $date).NutrientAmountSum.Calories}}
             class="status nooutline error"
             {{end}}
         >
-            {{$date}} - {{(index $.Map $date).NutrientAmountSum}} К
+            {{$date}} - {{(index $.Map $date).NutrientAmountSum.Calories}} К
         </td>
     </tr>
     {{range (index $.Map $date).Values}}
