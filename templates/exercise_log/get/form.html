@@ -60,7 +60,9 @@ onchange="this.elements.do_query.disabled=false"
 
 {{define "exercise_log_get_form"}}
 <h1 hidden></h1>{{/* TODO remove kostyl */}}
-{{template "search_form_v2" .}}
+
+{{template "search_form_v3" .}}
+
 <div id="exercise_log-query-controls">
     <div class="query-controls">
         <label>
@@ -70,7 +72,7 @@ onchange="this.elements.do_query.disabled=false"
                 name="from_date"
                 value="{{.From.Date}}"
                 autocomplete="off"
-                form="exercise_log-search-form"
+                form="{{.SearchForm.Id}}"
                 onchange="windowQueryParameterSet(`from_date`,value)"
             >
             <input
@@ -78,7 +80,7 @@ onchange="this.elements.do_query.disabled=false"
                 name="from_time"
                 value="{{.From.Time}}"
                 autocomplete="off"
-                form="exercise_log-search-form"
+                form="{{.SearchForm.Id}}"
                 onchange="windowQueryParameterSet(`from_time`,value)"
             >
         </label>
@@ -89,7 +91,7 @@ onchange="this.elements.do_query.disabled=false"
                 name="to_date"
                 value="{{.To.Date}}"
                 autocomplete="off"
-                form="exercise_log-search-form"
+                form="{{.SearchForm.Id}}"
                 onchange="windowQueryParameterSet(`to_date`,value)"
             >
             <input
@@ -97,13 +99,13 @@ onchange="this.elements.do_query.disabled=false"
                 name="to_time"
                 value="{{.To.Time}}"
                 autocomplete="off"
-                form="exercise_log-search-form"
+                form="{{.SearchForm.Id}}"
                 onchange="windowQueryParameterSet(`to_time`,value)"
             >
         </label>
         <button
             name="do_query"
-            form="exercise_log-search-form"
+            form="{{.SearchForm.Id}}"
             onclick="form.submit()"
             onclick="form._refresh_tag.value=(new Date()).getTime();form.submit()"
         >⌕</button>
@@ -111,11 +113,11 @@ onchange="this.elements.do_query.disabled=false"
         <!--     name="do_refresh" -->
         <!--     onclick="form._refresh_tag.value=(new Date()).getTime();form.submit()" -->
         <!-- >↺</button> -->
-        <input type="hidden" name="as_subdoc" form="exercise_log-search-form" value="1" >
-        <input type="hidden" name="_refresh_tag" form="exercise_log-search-form" value="0">
+        <input type="hidden" name="as_subdoc" form="{{.SearchForm.Id}}" value="1" >
+        <input type="hidden" name="_refresh_tag" form="{{.SearchForm.Id}}" value="0">
 
-        {{template "paginator" .}}
-        {{template "affect_query" .}}
+        {{template "paginator_v3" .}}
+        {{template "affect_query_v3" .}}
     </div>
 </div>
 

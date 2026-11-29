@@ -28,6 +28,7 @@ type MapElement struct {
 
 type ListExerciseLogPage struct {
 	route.HtmlPage
+	util.SearchForm
 	util.PaginatableList[wholth.ExerciseLog]
 	util.Status
 	ExerciseSearch struct {
@@ -118,6 +119,8 @@ func ListExerciseLogs(w http.ResponseWriter, r *http.Request) {
 	page := ListExerciseLogPage{}
 	page.ExerciseSearch.SearchForm.Id = FORM_EXERCISE_HISTORY_LIST
 	page.ExerciseSearch.SearchForm.Action = ROUTE_EXERCISE_HISTORY_LIST
+	page.SearchForm.Id = "exercise_log-search-form"
+	page.SearchForm.Action = "/exercise_log"
 	page.PaginatableList = list
 	page.Types = types
 	page.Groups = groups
