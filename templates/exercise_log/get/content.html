@@ -5,24 +5,33 @@
     method="post"
     target="htmz"
     novalidate
+    onsubmit="onSubmit(event)"
 >
     <input type="hidden" name="csrf-token" value="{{.Session.CsrfToken}}" />
 </form>
 <div id="actions">
     {{/*<button command="show-modal" commandfor="exercise_log_post_modal">Залогировать</button>*/}}
-    <button onclick="exercise_log_post_modal.showModal()">Залогировать</button>
+    <button
+        onclick="exercise_log_post_modal.showModal()"
+        title="Залогировать"
+    > ⌨</button>
     <button
         form="exercise_log_batch_modal"
         formaction="/exercise_log/batch-patch"
-    >Изменить</button>
+        title="Изменить"
+    >✎</button>
     <button
         form="exercise_log_batch_modal"
         formaction="/exercise_log/batch-delete"
-    >Удалить</button>
+        title="Удалить"
+    >✄</button>
     <button onclick="window.scrollTo(0,0)">⇧</button>
 </div>
 <dialog id="exercise_log_post_modal">
-    <button class="close" onclick="exercise_log_post_modal.close()">✕</button>
+    <div class="controls">
+        <button type="submit" form="exercise_log-post-form">Сохранить</button>
+        <button onclick="exercise_log_post_modal.close()">Закрыть</button>
+    </div>
     {{template "exercise_log_post_form" .}}
 </dialog>
 {{end}}

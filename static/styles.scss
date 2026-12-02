@@ -81,16 +81,29 @@ dialog {
         overscroll-behavior: contain;
     }
 
-    display: grid;
+    display: flex;
+    flex-direction: column;
     border: 2px dashed color.$complementary-e;
     background-color: color.$tertiary-a;
     color: color.$secondary-e;
     padding: spacing.$sm spacing.$sm;
     gap: spacing.$sm;
+    margin-top: spacing.$xs;
+    height: fit-content;
+    max-height: 96%;
+  }
 
-    button.close {
-      justify-self: end;
-    }
+  .controls {
+    display: grid;
+    gap: spacing.$md;
+    grid-auto-flow: column;
+  }
+
+  > output {
+    position: fixed;
+    bottom: 0;
+    left: spacing.$sm;
+    width: calc(100% - 3*spacing.$sm);
   }
 }
 
@@ -211,7 +224,11 @@ label {
 }
 
 textarea {
+  --padding: #{spacing.$xs};
   font-family: monospace;
+  font-size: 1em;
+  width: calc(100% - 2 * var(--padding));
+  padding: var(--padding);
 }
 
 textarea, input {
@@ -233,7 +250,7 @@ input {
   &[type="time"],
   &[type="password"] {
     min-height: 4ch;
-    height: fit-content;
+    height: initial;
     padding: 0 spacing.$sm;
   }
 
@@ -241,6 +258,8 @@ input {
   &[type="radio"] {
     min-width: 20px;
     min-height: 20px;
+    max-width: 20px;
+    max-height: 20px;
     outline: unset;
 
     &:hover {
@@ -266,6 +285,7 @@ form {
     justify-content: space-evenly;
   }
 
+  // TODO check for usage and remove ?
   .controls {
     margin-top: spacing.$sm;
     overflow: hidden;
@@ -316,6 +336,7 @@ pre {
   width: fit-content;
   padding: 0 spacing.$xs;
   align-content: center;
+  height: max-content;
 }
 
 menu, ul {
@@ -353,9 +374,10 @@ td {
 .status {
   --status-color-fg: inherit;
   --status-color-bg: none;
-  outline: 1px solid var(--status-color-bg) !important;
+  outline: 1px solid var(--status-color-fg) !important;
   color: var(--status-color-fg) !important;
   background: var(--status-color-bg) !important;
+  padding: spacing.$xs;
 
   &.nooutline {
     outline: unset !important;
@@ -382,7 +404,6 @@ td {
   gap: spacing.$xs;
 }
 
-// todo move to food?
 .suggestion_list {
   flex: 1 0 100%;
   display: grid;
@@ -399,27 +420,6 @@ td {
     overflow: hidden;
     // border-radius: var(--s-b-r);
     position: relative;
-
-    &::before {
-      content: "";
-      position: absolute;
-      // right: spacing.$sm;
-      right: 0;
-      height: 100%;
-      width: 2px;
-      border-right: 2px dotted var(--c-p-b);
-    }
-
-    &::after {
-      content: "";
-      position: absolute;
-      // right: spacing.$sm;
-      right: 0;
-      bottom: 0;
-      height: 2px;
-      width: 50%;
-      border-top: 2px dotted var(--c-p-b);
-    }
 
     > div {
       display: flex;
@@ -490,6 +490,10 @@ details {
   padding: spacing.$sm;
   border-radius: var(--s-b-r);
   outline: 1px solid color.$primary-d;
+
+  button {
+    font-weight: bolder;
+  }
 }
 
 #food-get-form {
@@ -541,15 +545,13 @@ details {
 
 #ingredient-search {
   li {
-    .mass {
-      input {
-        max-width: 7ch;
-      }
+    input {
+      max-width: 7ch;
     }
   }
 }
 
-#food-search-result {
+#food-search-form-result {
   ul {
     margin-top: spacing.$md;
 
@@ -607,6 +609,7 @@ details {
   display: flex;
   position: fixed;
   top: 0;
+  left: 0;
   width: 100%;
   height: spacing.$sm;
   z-index: 99;
@@ -675,6 +678,7 @@ details {
 #notifications-container {
   position: fixed;
   top: spacing.$sm;
+  right: spacing.$sm;
   z-index: 999;
   display: grid;
   gap: spacing.$xs;
@@ -683,6 +687,9 @@ details {
   width: fit-content;
   justify-self: end;
   border-radius: var(--s-b-r);
+  background-color: #00000010;
+  outline: 1px solid color.$primary-b;
+  padding: spacing.$xs;
 
   > div {
     display: flex;
@@ -726,7 +733,7 @@ select#body-parts {
   }
 }
 
-#exercise-search-result {
+#exercise-search-form-result {
   li {
     display: grid;
 
@@ -757,7 +764,7 @@ select#body-parts {
       gap: spacing.$sm;
 
       a {
-        width: 26ch;
+        // width: 26ch;
         text-overflow: ellipsis;
         overflow: hidden;
       }
@@ -814,9 +821,83 @@ select#body-parts {
   }
 }
 
+#consumption_log-post-form {
+  .created_at {
+    display: flex;
+    gap: spacing.$xs;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
 #exercise_log-post-form {
   .created_at {
     display: flex;
     gap: spacing.$xs;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+#exercise-history-aware-search-result {
+  li {
+    border-top: 1px dashed color.$primary-c;
+    justify-content: space-between;
+    align-items: center;
+    gap: spacing.$md;
+
+    label {
+      width: 100%;
+      justify-content: space-between;
+      padding: spacing.$xs 0;
+    }
+  }
+}
+
+.food-radio-list {
+  li {
+    display: flex;
+    border-top: 1px dashed color.$primary-c;
+    justify-content: space-between;
+    align-items: center;
+    gap: spacing.$md;
+
+    label {
+      width: 100%;
+      justify-content: space-between;
+      padding: spacing.$xs 0;
+    }
+  }
+}
+
+.ingredient-list {
+  li {
+    display: grid;
+    grid-template-columns: auto;
+    gap: spacing.$sm;
+    border-top: 1px dashed color.$primary-c;
+
+    > div:nth-child(2) {
+      display: flex;
+      align-items: center;
+      gap: spacing.$sm;
+      justify-self: end;
+    }
+  }
+}
+
+.nutrient-list {
+  li {
+    display: grid;
+    grid-template-columns: auto;
+    gap: spacing.$sm;
+    border-top: 1px dashed color.$primary-c;
+
+    > div {
+      display: flex;
+      align-items: center;
+      gap: spacing.$sm;
+      justify-self: end;
+    }
   }
 }

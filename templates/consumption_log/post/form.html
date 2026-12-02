@@ -9,7 +9,7 @@
     method="post"
     action="/consumption_log#consumption_log-post-result"
     target="htmz"
-    onsubmit="searchOnSubmit(event)"
+    onsubmit="onSubmit(event)"
 >
     <fieldset>
         <legend>Инфа</legend>
@@ -18,14 +18,15 @@
             <input
                 name="mass"
                 type="number"
-                inputmode="numeric"
+                {{/* inputmode="numeric" */}}
                 min="1"
                 value="{{.PostForm.Mass}}"
                 required
             >
         </label>
-        <div>
-            <span>Когда?</span>
+        <hr>
+        <span>Когда?</span>
+        <div class="created_at">
             <input
                 name="consumed_at_date"
                 type="date"
@@ -69,10 +70,8 @@
 
     <input type="hidden" name="id" value="{{.PostForm.Id}}" >
     <input type="hidden" name="csrf-token" value="{{.Session.CsrfToken}}" >
-
-    <div class="controls" >
-        {{template "consumption_log_post_result" .}}
-        <button type="submit">Сохранить</button>
-    </div>
 </form>
+
+{{template "consumption_log_post_result" .}}
+
 {{end}}

@@ -1,24 +1,8 @@
-{{define "affect_query"}}
-<input name="affect_query" type="hidden" form="{{.EntityAlias}}-search-form" >
-{{end}}
-
 {{define "affect_query_v3"}}
 <input name="affect_query" type="hidden" form="{{.SearchForm.Id}}" >
 {{end}}
 
 {{define "search_form_attributes"}}{{end}}
-
-{{define "search_form"}}
-<form
-    id="{{.EntityAlias}}-search-form"
-    action="/{{.EntityAlias}}#{{.EntityAlias}}-search-result"
-    method="get"
-    target="htmz"
-    novalidate
-    onsubmit="searchOnSubmit(event)"
->
-</form>
-{{end}}
 
 {{define "search_form_v2"}}
 <form
@@ -58,48 +42,11 @@
 </ul>
 {{end}}
 
-{{define "search_result"}}
-<output id="{{.EntityAlias}}-search-result" form="{{.EntityAlias}}-search-form">
-    {{template "paginator" .}}
-    {{template "suggestion_list" .}}
-</output>
-{{end}}
-
 {{define "search_result_v3"}}
 <output id="{{.SearchForm.Id}}-result" form="{{.SearchForm.Id}}">
     {{template "paginator_v3" .}}
     {{template "suggestion_list" .}}
 </output>
-{{end}}
-
-{{define "search"}}
-<search>
-    <div class="search-controls">
-        <input
-            type="search"
-            name="q"
-            placeholder="Поиск"
-            form="{{.EntityAlias}}-search-form"
-            value="{{.Q}}"
-            oninput="searchOnInput(event)"
-        >
-        <button
-            name="submit_btn"
-            type="submit"
-            form="{{.EntityAlias}}-search-form"
-            onclick="searchOnClick(event)"
-            {{if eq "" .Q}}disabled{{end}}
-            data-skip_enabler="1"
-        >⌕</button>
-        <button
-            type="button"
-            form="{{.EntityAlias}}-search-form"
-            onclick="searchOnClear(event)"
-            data-skip_disabler="1"
-        >⌫</button>
-    </div>
-    {{template "search_result" .}}
-</search>
 {{end}}
 
 {{define "search_v3"}}

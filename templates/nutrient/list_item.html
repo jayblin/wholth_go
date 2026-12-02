@@ -1,27 +1,27 @@
 {{define "nutrient_list_item"}}
 <li class="status {{.Status.Alias}}">
-    <input
-        type="checkbox"
-        name="nutrient"
-        value="{{.Id}}"
-        oninput="disableSiblings(event)"
-        {{if .Checked}}checked{{end}}
-    >
+    <span>{{.Title}}</span>
     <div>
-        <span>{{.Title}}</span>
+        <pre>{{.Unit}}</pre>
         <input
             name="nutrient_{{.Id}}"
             type="number"
-            inputmode="numeric"
+            {{/* inputmode="numeric" */}}
             min="0"
             value="{{.Value}}"
             step="any"
             {{if not .Checked}}disabled="1"{{end}}
         >
-        <pre>{{.Unit}}</pre>
-        {{ if ne "" .Status.Message }}
-        <span>{{.Status.Message}}</span>
-        {{ end }}
+        <input
+            type="checkbox"
+            name="nutrient"
+            value="{{.Id}}"
+            oninput="disableSiblings(event)"
+            {{if .Checked}}checked{{end}}
+        >
     </div>
+    {{ if ne "" .Status.Message }}
+    <span>{{.Status.Message}}</span>
+    {{ end }}
 </li>
 {{end}}

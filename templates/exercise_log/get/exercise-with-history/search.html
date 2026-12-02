@@ -4,17 +4,15 @@ oninput="document.querySelector('select[name=type_id]').value = event.target.dat
 
 {{define "suggestion"}}
 <li>
-    <article>
-        <label>
-            <input
-                type="radio"
-                name="exercise_id"
-                value="{{.Id}}"
-                data-type_id="{{.PreferredType.Id}}"
-            >
-            {{.Title}}
-        </label>
-        <a href="/exercise/{{.Id}}" target="_blank">↗</a>
-    </article>
+    <a href="/exercise/{{.Id}}" target="_blank">↗</a>
+    <label>
+        {{.Title}}
+        <input
+            type="radio"
+            name="exercise_id"
+            value="{{.Id}}"
+            data-type_id="{{.PreferredType.Id}}"
+        >
+    </label>
 </li>
 {{end}}

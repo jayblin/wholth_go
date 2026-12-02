@@ -1,3 +1,11 @@
+{{define "suggestion_list"}}
+<ul class="ingredient-list">
+{{range .Values}}
+    {{template "suggestion" .}}
+{{end}}
+</ul>
+{{end}}
+
 {{define "suggestion"}}
 {{template "ingredient_list_item" .}}
 {{end}}

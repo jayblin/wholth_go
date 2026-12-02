@@ -1,5 +1,5 @@
+{{define "progress_affected_elements"}}'exercise_log-post-result'{{end}}
 {{block "exercise_log_post_result" .}}
-<h1 hidden></h1>
 <output
     class="status {{.Status.Alias}}"
     id="exercise_log-post-result"
@@ -13,25 +13,7 @@
         <a class="button" href="/exercise_log" title="Обновить страницу">↺</a>
         {{end}}
     </div>
-    <div>
-        <progress id="progress-bar" value="0" max="5"></progress>
-        <small><strong id="secnt">5</strong> сек.</small>
-    </div>
-    <script>
-        const pb = document.getElementById("progress-bar");
-        const out = document.getElementById("exercise_log-post-result");
-        const secnt = document.getElementById("secnt");
-        let count = 0;
-        const intervalId = setInterval(() => {
-            count++;
-            pb.value = count;
-            secnt.innerText = 5 - count;
-            if (count >= 5) {
-                clearInterval(intervalId);
-                out.style.display = "none";
-            }
-        }, 1000);
-    </script>
+    {{template "progress" .}}
 {{end}}
 </output>
 {{end}}

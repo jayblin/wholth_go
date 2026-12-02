@@ -158,6 +158,7 @@ func ListExerciseLogs(w http.ResponseWriter, r *http.Request) {
 			"templates/utils/search.html",
 			"templates/utils/paginator.html",
 			"templates/utils/toggleable.html",
+			"templates/utils/progress.html",
 
 			"templates/exercise_log/get/form.html",
 		)
@@ -171,6 +172,7 @@ func ListExerciseLogs(w http.ResponseWriter, r *http.Request) {
 			"templates/utils/search.html",
 			"templates/utils/paginator.html",
 			"templates/utils/toggleable.html",
+			"templates/utils/progress.html",
 
 			"templates/exercise_log/post/form.html",
 			"templates/exercise_log/post/result.html",
@@ -347,6 +349,7 @@ func PostExerciseLog(w http.ResponseWriter, r *http.Request) {
 		container.StatusCodeFromSeverity(sev),
 		page,
 		"templates/exercise_log/post/result.html",
+		"templates/utils/progress.html",
 	)
 }
 

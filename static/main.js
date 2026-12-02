@@ -24,35 +24,6 @@ function enableFormElements(form) {
     }
 }
 
-function htmzReplaceElements(replacement, container) {
-    if (!container) {
-        return;
-    }
-
-    const id = container.id;
-
-    container.replaceWith(...replacement);
-
-    if (!id) {
-        return;
-    }
-
-    container = document.getElementById(id);
-
-    if (!container || !container.form) {
-        return;
-    }
-
-    enableFormElements(container.form);
-
-    // // container.previousElementSibling?.scrollIntoView({
-    // container.form.scrollIntoView({
-    //     block:"start",
-    //     container:"all",
-    //     behavior:"smooth"
-    // });
-}
-
 function notificationsUpdateCounter(byHowMuch) {
     const counter = document.getElementById("notifications-counter");
 
@@ -76,84 +47,35 @@ function notificationsUpdateCounter(byHowMuch) {
 function htmzHandleResponse(event) {
     const iframe = event.target;
 
-    // TODO сделать так, чтобы все страницы перешли на схему с выдачей
-    // элементов по id.
-    const h1 = iframe.contentDocument.querySelector("h1");
-    
-    if (h1) {
-        // TODO if body contains only text then push that text as a notification
-        for (const ch of iframe.contentDocument.body.childNodes) {
-            const id = ch.getAttribute?.('id');
+    // TODO if body contains only text then push that text as a notification
+    for (const ch of iframe.contentDocument.body.childNodes) {
+        const id = ch.getAttribute?.('id');
 
-            if (!id) {
-                continue;
+        if (!id) {
+            continue;
+        }
+
+        if ("notifications" === id) {
+            const notificationCount = ch?.children?.length;
+            notificationsUpdateCounter(notificationCount);
+
+            document.getElementById("notifications")?.prepend(...(ch.childNodes));
+            document.getElementById("notifications-container")?.style?.removeProperty("display");
+        } else {
+            let element = document.getElementById(id);
+            element.replaceWith(ch);
+            element = document.getElementById(id);
+
+            if (element.form) {
+                enableFormElements(element.form);
             }
-
-            if ("notifications" === id) {
-                const notificationCount = ch?.children?.length;
-                notificationsUpdateCounter(notificationCount);
-
-                document.getElementById("notifications")?.prepend(...(ch.childNodes));
-                document.getElementById("notifications-container")?.style?.removeProperty("display");
-            } else {
-                document.getElementById(id)?.replaceWith(ch);
-                enableFormElements(document.getElementById(id)?.form);
-            }
         }
-        // window.top.history.replaceState(null, "", iframe.contentDocument.location.pathname);
-
-        return;
     }
-
-    // console.log(window.location, window.top.location);
-    const id = iframe.contentWindow.location.hash || null;
-
-    // TODO сделать так, чтобы заменялись все элементы с id.
-    const notificationsReceived = iframe.contentDocument.getElementById("notifications");
-    if (notificationsReceived) {
-        const notificationCount = notificationsReceived?.children?.length;
-        notificationsUpdateCounter(notificationCount);
-
-        document.getElementById("notifications")?.prepend(...notificationsReceived.childNodes);
-        document.getElementById("notifications-container")?.style?.removeProperty("display");
-    } else if (!id) {
-        const plainText = iframe.contentDocument.body.innerText;
-        notificationsUpdateCounter(1);
-
-        const li = document.createElement("li");
-        li.innerHTML = `<li class="status error">${plainText}</li>`;
-        document.getElementById("notifications")?.prepend(li);
-        document.getElementById("notifications-container")?.style?.removeProperty("display");
+    const progressBars = document.querySelectorAll("progress");
+    for (const pb of progressBars) {
+        progressBarInit(pb);
     }
-
-    // TODO check that origin is the same
-    // const iframeLoc = iframe.contentDocument.location.toString();
-    // console.log(iframeLoc, document.location.toString(), iframe.contentDocument.location.pathname, document.location.pathname);
-    // if (iframeLoc && iframeLoc != "about:blank" && iframeLoc !== document.location.toString()) {
-    //     // document.location = iframeLoc;
-    //     // return;
-    //     // window.history.pushState(null, "", iframe.contentDocument.location.toString());
-    //     // document.body.replaceWith(iframe.contentDocument.body);
-    //     // return;
-    // }
-
-    if(notificationsReceived) {
-        // add other elements from response to the document. 
-        const replacement = iframe.contentDocument.body.querySelectorAll("body > *:not(#notifications)");
-        let container = document.querySelector(id);
-
-        if (replacement && container) {
-            htmzReplaceElements(replacement, container)
-        }
-    } else if (id) {
-        let container = document.querySelector(id);
-
-        if (!container) {
-            return;
-        }
-
-        htmzReplaceElements(iframe.contentDocument.body.childNodes, container)
-    }
+    // window.top.history.replaceState(null, "", iframe.contentDocument.location.pathname);
 }
 
 /**
@@ -203,12 +125,6 @@ function paginateDown(event) {
     paginate(event);
 }
 
-// function disableElements(event, ...names) {
-//     for (const n of names) {
-//         event.target.form.elements[n].disabled = !event.target.checked
-//     }
-// }
-
 function disableSiblings(event) {
     let parent = event.target.parentElement;
     let i = 0;
@@ -224,7 +140,7 @@ function disableSiblings(event) {
     );
 }
 
-function searchOnSubmit(event) {
+function onSubmit(event) {
     event.preventDefault();
 
     loaderInstall(event);
@@ -233,11 +149,18 @@ function searchOnSubmit(event) {
 
     form.submit();
 
-    for(const input of form.elements) {
-        if (!input.dataset.skip_disabler && "hidden" !== input.type) {
-            input.disabled = true;
+    // Костыль для safari. Поля формы дисеблятся до того как форма отправится. гениально.
+    setTimeout(() => {
+        for(const input of form.elements) {
+            if (!input.dataset.skip_disabler && "hidden" !== input.type) {
+                input.disabled = true;
+            }
         }
-    }
+    }, 10);
+}
+
+function searchOnSubmit(event) {
+    onSubmit(event);
 }
 
 function searchOnInput(event) {
@@ -252,13 +175,15 @@ function searchOnClick(event) {
     if (form.elements.affect_query) {
         windowQueryParameterSet("q", form.elements.q.value);
     }
+
+    onSubmit(event);
 }
 
 function searchOnClear(event) {
     const form = event.target.form;
 
     form.q.value = ``;
-    form.elements.submit_btn.disabled=true;
+    form.elements.submit_btn.disabled = true;
 
     if (form.elements.affect_query) {
         windowQueryParameterDelete("q");
@@ -330,6 +255,25 @@ const portionSize = {
         });
     },
 };
+
+function progressBarInit(pb) {
+    if (!pb) {
+        return;
+    }
+
+    // const secnt = document.getElementById("secnt");
+    let count = 0;
+
+    const intervalId = setInterval(() => {
+        count++;
+        pb.value = count;
+        // secnt.innerText = 5 - count;
+        if (count >= 5) {
+            clearInterval(intervalId);
+            pb.parentElement.style.display = "none";
+        }
+    }, 1_000);
+}
 
 window.addEventListener("pageshow", () => {
     loaderUninstall();

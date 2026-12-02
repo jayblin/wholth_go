@@ -5,24 +5,33 @@
     method="post"
     target="htmz"
     novalidate
+    onsubmit="loaderInstall(event)"
 >
     <input type="hidden" name="csrf-token" value="{{.Session.CsrfToken}}" />
 </form>
 <div id="actions">
     {{/*<button command="show-modal" commandfor="consumption_log_post_modal">Залогировать</button>*/}}
-    <button onclick="consumption_log_post_modal.showModal()">Залогировать</button>
+    <button
+        onclick="consumption_log_post_modal.showModal()"
+        title="Залогировать"
+    >⌨</button>
     <button
         form="consumption_log_batch_modal"
         formaction="/consumption_log/batch-patch"
-    >Изменить</button>
+        title="Изменить"
+    >✎</button>
     <button
         form="consumption_log_batch_modal"
         formaction="/consumption_log/batch-delete"
-    >Удалить</button>
+        title="Удалить"
+    >✄</button>
     <button onclick="window.scrollTo(0,0)">⇧</button>
 </div>
 <dialog id="consumption_log_post_modal">
-    <button class="close" onclick="consumption_log_post_modal.close()">✕</button>
+    <div class="controls">
+        <button type="submit" form="consumption_log-post-form">Сохранить</button>
+        <button onclick="consumption_log_post_modal.close()">Закрыть</button>
+    </div>
     {{template "consumption_log_post_form" .}}
 </dialog>
 {{end}}

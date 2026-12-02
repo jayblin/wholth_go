@@ -482,8 +482,8 @@ func postDaFood(r *http.Request) *PostFoodsPage {
 	} else {
 		formEnriched, _ := fetchPostFoodsFormFromDb(page.PostForm.Food.Id)
 
-		page.PostForm.Status.Alias = status
-		page.PostForm.Status.Message = "Успешно сохранено!"
+		formEnriched.Status.Alias = status
+		formEnriched.Status.Message = "Успешно сохранено!"
 
 		page.PostForm = formEnriched
 	}

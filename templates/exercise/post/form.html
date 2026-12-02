@@ -11,6 +11,7 @@
     method="post"
     action="/exercise"
     target="htmz"
+    onsubmit="onSubmit(event)"
 >
     <input type="hidden" name="id" value="{{.PostForm.Exercise.Id}}" >
     <input type="hidden" name="csrf-token" value="{{.Session.CsrfToken}}" >

@@ -171,6 +171,7 @@ func ListConsumptionLogs(w http.ResponseWriter, r *http.Request) {
 			"templates/utils/search.html",
 			"templates/utils/paginator.html",
 			"templates/utils/toggleable.html",
+			"templates/utils/progress.html",
 
 			"templates/consumption_log/get/content.html",
 			"templates/consumption_log/get/form.html",
@@ -216,6 +217,7 @@ func PostConsumptionLog(w http.ResponseWriter, r *http.Request) {
 			r,
 			page,
 			"templates/consumption_log/post/result.html",
+			"templates/utils/progress.html",
 		)
 
 		return
@@ -246,6 +248,7 @@ func PostConsumptionLog(w http.ResponseWriter, r *http.Request) {
 		r,
 		page,
 		"templates/consumption_log/post/result.html",
+		"templates/utils/progress.html",
 	)
 }
 

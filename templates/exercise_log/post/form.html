@@ -10,7 +10,7 @@
     method="post"
     action="/exercise_log"
     target="htmz"
-    onsubmit="searchOnSubmit(event)"
+    onsubmit="onSubmit(event)"
 >
     <input type="hidden" name="id" value="{{.PostForm.Id}}" >
     <input type="hidden" name="csrf-token" value="{{.Session.CsrfToken}}" >
@@ -64,9 +64,8 @@
         <input hidden id="timezone" name="timezone" value="+05:00" />
     </div>
     <hr>
-    <div class="controls" >
-        {{template "exercise_log_post_result" .}}
-        <button type="submit">Сохранить</button>
-    </div>
 </form>
+
+{{template "exercise_log_post_result" .}}
+
 {{end}}

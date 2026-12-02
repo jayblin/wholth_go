@@ -9,6 +9,7 @@
     method="post"
     action="{{if eq "" .PostForm.Action}}/food#food-post-form{{else}}{{.PostForm.Action}}{{end}}"
     target="{{if eq "" .PostForm.Target}}htmz{{else}}{{.PostForm.Target}}{{end}}"
+    onsubmit="onSubmit(event)"
 >
     <header>
         <h2 style="--idx: 0;"><a href="#basics">Инфа</a></h2>
@@ -33,7 +34,7 @@
             <input
                 type="number"
                 name="calibrated_mass_initial"
-                inputmode="numeric"
+                {{/* inputmode="numeric" */}}
                 min="0"
                 step="any"
             >
@@ -42,7 +43,7 @@
             <input
                 type="number"
                 name="calibrated_mass_resultant"
-                inputmode="numeric"
+                {{/* inputmode="numeric" */}}
                 min="0"
                 step="any"
             >
@@ -133,7 +134,7 @@
                     <td>{{.Title}}</td>
                     <td><input
                         type="number"
-                        inputmode="numeric"
+                        {{/* inputmode="numeric" */}}
                         value="{{.CanonicalMass}}"
                         data-initial="{{.CanonicalMass}}"
                         autocomplete="off"
@@ -146,7 +147,7 @@
         <legend>Ингредиенты
             - {{len .PostForm.Ingredients.PaginatableList.Values}}шт.
             {{if ne "" .PostForm.Food.IngredientsMass}} - {{.PostForm.Food.IngredientsMass}}г.{{end}}</legend>
-        <ul class="suggestion_list">
+        <ul class="ingredient-list">
         {{range .PostForm.Ingredients.PaginatableList.Values}}
             {{template "ingredient_list_item" .}}
         {{end}}
@@ -156,7 +157,7 @@
     </fieldset>
     <fieldset id="nutrient-search">
         <legend>Нутриенты - {{len .PostForm.Nutrients.Values}}шт.</legend>
-        <ul class="suggestion_list">
+        <ul class="nutrient-list">
             {{range .PostForm.Nutrients.Values}}
                 {{template "nutrient_list_item" .}}
             {{end}}
@@ -166,10 +167,12 @@
     </fieldset>
     <input type="hidden" name="csrf-token" value="{{.Session.CsrfToken}}" >
     <div class="controls">
-        {{ if ne "" .PostForm.Status.Message }}
-            <output class="status {{.PostForm.Status.Alias}}">{{.PostForm.Status.Message}}</output>
-        {{end}}
         <button class="submit" type="submit" title="Сохранить">Сохранить</button>
     </div>
 </form>
+{{ if ne "" .PostForm.Status.Message }}
+<ul id="notifications">
+    <li class="status {{.PostForm.Status.Alias}}">{{.PostForm.Status.Message}}</li>
+</ul>
+{{end}}
 {{end}}

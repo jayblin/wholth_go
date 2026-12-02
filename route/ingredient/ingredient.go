@@ -78,7 +78,7 @@ func ListIngredients(w http.ResponseWriter, r *http.Request) {
 	titles_raw := util.ModifyQueryForSearch(query.Get("q"))
 
 	if "" == titles_raw {
-		w.WriteHeader(http.StatusBadRequest)
+		util.TextResponse(w, http.StatusBadRequest, "Не передано ни одно название!")
 		return
 	}
 

@@ -10,7 +10,6 @@ onchange="this.elements.do_query.disabled=false"
 
 {{template "search_form_v3" .}}
 
-<h1 hidden></h1> {{/* TODO remove kostyl */}}
 <div id="consumption_log-query-controls" class="query-controls">
     <label>
         Дата от
@@ -103,7 +102,7 @@ onchange="this.elements.do_query.disabled=false"
                     <input
                         disabled
                         type="number" 
-                        inputmode="numeric"
+                        {{/* inputmode="numeric" */}}
                         value="{{.Mass}}"
                         form="consumption_log_batch_modal"
                         name="mass_{{.Id}}"
