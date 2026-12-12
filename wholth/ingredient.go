@@ -12,7 +12,6 @@ import (
 )
 
 type Ingredient struct {
-	util.Status
 	Id              string
 	FoodId          string
 	Title           string
@@ -20,7 +19,11 @@ type Ingredient struct {
 	PrepTime        string
 	CanonicalMass   string
 	IngredientsMass string
+
+	// non datababse fields
+	util.Status
 	Checked         bool
+	GroupId string
 }
 
 func (e Ingredient) EntityAlias() string {
@@ -82,9 +85,9 @@ func (t *IngredientPage) At(i uint64) Ingredient {
 		// IngredientsMass: toStr(ing.ingredients_mass_g),
 	}
 
-	if !cache.Has("g_foods", result.FoodId) {
+	if !cache.Has(CACHE_FOOD, result.FoodId) {
 		cache.Set(
-			"g_foods",
+			CACHE_FOOD,
 			result.FoodId,
 			Food{
 				Id:          result.FoodId,

@@ -40,7 +40,7 @@ type ListConsumptionLogsPage struct {
 	}
 }
 
-func ListConsumptionLogs(w http.ResponseWriter, r *http.Request) {
+func HttpGetConsumptionLog(w http.ResponseWriter, r *http.Request) {
 	page, pageErr := wholth.ConsumptionLogPageNew(50)
 
 	defer page.Close()
@@ -189,7 +189,7 @@ type PostConsumptionLogPage struct {
 	PostForm wholth.ConsumptionLogPostForm
 }
 
-func PostConsumptionLog(w http.ResponseWriter, r *http.Request) {
+func HttpPostConsumptionLog(w http.ResponseWriter, r *http.Request) {
 	r.ParseForm()
 
 	form := wholth.ConsumptionLogPostForm{
@@ -352,10 +352,10 @@ func batchConsumptionLog(action BatchAction, w http.ResponseWriter, r *http.Requ
 	)
 }
 
-func BatchPatchConsumptionLog(w http.ResponseWriter, r *http.Request) {
+func HttpPostConsumptionLogBatchPatch(w http.ResponseWriter, r *http.Request) {
 	batchConsumptionLog(BatchPatch, w, r)
 }
 
-func BatchDeleteConsumptionLog(w http.ResponseWriter, r *http.Request) {
+func HttpPostConsumptionLogBatchDelete(w http.ResponseWriter, r *http.Request) {
 	batchConsumptionLog(BatchDelete, w, r)
 }

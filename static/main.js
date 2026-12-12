@@ -125,6 +125,7 @@ function paginateDown(event) {
     paginate(event);
 }
 
+// TODO rename to toggleSiblings
 function disableSiblings(event) {
     let parent = event.target.parentElement;
     let i = 0;
@@ -136,7 +137,9 @@ function disableSiblings(event) {
 
     parent.querySelectorAll("input,button,select").forEach(
         (e) => e !== event.target
-            && (e.disabled = ("hidden" === e.type ? false : !event.target.checked))
+            && (e.disabled = ("hidden" === e.type ?
+                false :
+                !event.target.checked))
     );
 }
 

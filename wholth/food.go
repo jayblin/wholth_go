@@ -15,6 +15,8 @@ const ROUTE_FOOD_LIST = "/food"
 /** @deprecated move to routes when ready */
 const FORM_FOOD_LIST = "food-search-form"
 
+const CACHE_FOOD = "g_cache_food"
+
 type Food struct {
 	Id              string
 	Title           string
@@ -83,7 +85,7 @@ func (t *FoodPage) At(i uint64) Food {
 		IngredientsMass: toStr(val.ingredients_mass_g),
 	}
 
-	cache.Set("g_foods", result.Id, result)
+	cache.Set(CACHE_FOOD, result.Id, result)
 
 	return result
 }

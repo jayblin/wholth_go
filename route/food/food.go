@@ -27,7 +27,7 @@ type ListFoodsPage struct {
 	PostForm wholth.PostFoodsForm
 }
 
-func ListFoods(w http.ResponseWriter, r *http.Request) {
+func HttpGetFood(w http.ResponseWriter, r *http.Request) {
 	var limit, limit_err = strconv.Atoi(r.URL.Query().Get("limit"))
 
 	if nil != limit_err || limit < 0 {
@@ -256,7 +256,7 @@ func fetchPostFoodsFormFromDb(foodId string) (wholth.PostFoodsForm, int) {
 	return form, http.StatusOK
 }
 
-func GetFoodById(w http.ResponseWriter, r *http.Request) {
+func HttpGetFoodId(w http.ResponseWriter, r *http.Request) {
 	foodId := r.PathValue("id")
 	form, status := fetchPostFoodsFormFromDb(foodId)
 
@@ -352,7 +352,7 @@ func renderRecipeForm(w http.ResponseWriter, r *http.Request, page *ListFoodsPag
 	)
 }
 
-func GetRecipeForm(w http.ResponseWriter, r *http.Request) {
+func HttpGetRecipeAdd(w http.ResponseWriter, r *http.Request) {
 	form := wholth.PostFoodsFormDefault()
 
 	populateTopNutrients(&form)
@@ -366,7 +366,7 @@ func GetRecipeForm(w http.ResponseWriter, r *http.Request) {
 	renderRecipeForm(w, r, &page)
 }
 
-func GetRecipeCopyForm(w http.ResponseWriter, r *http.Request) {
+func HttpGetRecipeIdCopy(w http.ResponseWriter, r *http.Request) {
 	foodId := r.PathValue("id")
 	form, status := fetchPostFoodsFormFromDb(foodId)
 
@@ -410,13 +410,13 @@ func defaultCalibratee() wholth.Calibratee {
 	return res
 }
 
-type PostFoodsPage struct {
+type PagePostFoods struct {
 	route.HtmlPage
 	PostForm wholth.PostFoodsForm
 }
 
-func PostFoodsPageDefault() PostFoodsPage {
-	result := PostFoodsPage{}
+func PagePostFoodsDefault() PagePostFoods {
+	result := PagePostFoods{}
 
 	result.PostForm = wholth.PostFoodsFormDefault()
 
@@ -451,8 +451,8 @@ func postFoodsFormFromRequest(r *http.Request) wholth.PostFoodsForm {
 	return result
 }
 
-func postDaFood(r *http.Request) *PostFoodsPage {
-	page := PostFoodsPageDefault()
+func postDaFood(r *http.Request) *PagePostFoods {
+	page := PagePostFoodsDefault()
 	page.HtmlPage = route.DefaultHtmlPage(r)
 	page.PostForm = postFoodsFormFromRequest(r)
 
@@ -491,7 +491,7 @@ func postDaFood(r *http.Request) *PostFoodsPage {
 	return &page
 }
 
-func PostFood(w http.ResponseWriter, r *http.Request) {
+func HttpPostFood(w http.ResponseWriter, r *http.Request) {
 	page := postDaFood(r)
 
 	route.RenderHtmlTemplates(
@@ -508,7 +508,7 @@ func PostFood(w http.ResponseWriter, r *http.Request) {
 	)
 }
 
-func CopyRecipe(w http.ResponseWriter, r *http.Request) {
+func HtpPostRecipeIdCopy(w http.ResponseWriter, r *http.Request) {
 	postPage := postDaFood(r)
 
 	w.Header().Add("Location", fmt.Sprintf("/food/%s", postPage.PostForm.Food.Id))

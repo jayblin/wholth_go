@@ -68,7 +68,7 @@ func AuthenticationMiddleware(next http.Handler) http.Handler {
 
 		if session.ANON_USERNAME == sess.Username {
 			r.Header.Add("Referer", r.URL.RequestURI())
-			HandleAuthentication(w, r)
+			HttpGetAuthenticate(w, r)
 			return
 		}
 
@@ -76,7 +76,7 @@ func AuthenticationMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-func HandleAuthentication(w http.ResponseWriter, r *http.Request) {
+func HttpGetAuthenticate(w http.ResponseWriter, r *http.Request) {
 	page := DefaultUnauthorizedPage(r)
 	page.StatusCode = http.StatusOK
 
@@ -149,10 +149,10 @@ func do_auth_RENAME_FUNC(w http.ResponseWriter, r *http.Request, action AuthActi
 	}
 }
 
-func HandleRegistration(w http.ResponseWriter, r *http.Request) {
+func HttpPostRegistrer(w http.ResponseWriter, r *http.Request) {
 	do_auth_RENAME_FUNC(w, r, ActionRegister)
 }
 
-func HandleLogin(w http.ResponseWriter, r *http.Request) {
+func HttpPostLogin(w http.ResponseWriter, r *http.Request) {
 	do_auth_RENAME_FUNC(w, r, ActionLogin)
 }

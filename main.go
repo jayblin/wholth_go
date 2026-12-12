@@ -104,7 +104,7 @@ func applyMiddleware(handler func(w http.ResponseWriter, r *http.Request), middl
 	return chain
 }
 
-func Index(w http.ResponseWriter, r *http.Request) {
+func HttpGetIndex(w http.ResponseWriter, r *http.Request) {
 	route.RenderHtmlTemplates(
 		w,
 		r,
@@ -162,7 +162,7 @@ func main() {
 	}{
 		{
 			"GET /",
-			Index,
+			HttpGetIndex,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		// {
@@ -172,127 +172,132 @@ func main() {
 		// },
 		{
 			"GET /authenticate",
-			auth.HandleAuthentication,
+			auth.HttpGetAuthenticate,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator"},
 		},
 		{
 			"POST /register",
-			auth.HandleRegistration,
+			auth.HttpPostRegistrer,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator"},
 		},
 		{
 			"POST /login",
-			auth.HandleLogin,
+			auth.HttpPostLogin,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator"},
 		},
 		{
 			"GET /ingredient",
-			ingredient.ListIngredients,
+			ingredient.HttpGetIngredient,
+			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
+		},
+		{
+			"POST /ingredient/multi-get",
+			ingredient.HttpPostIngredientMultiGet,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
 			"GET /nutrient",
-			nutrient.ListNutrients,
+			nutrient.HttpGetNutrient,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
 			"POST /consumption_log/batch-patch",
-			consumption_log.BatchPatchConsumptionLog,
+			consumption_log.HttpPostConsumptionLogBatchPatch,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},
 		},
 		{
 			"POST /consumption_log/batch-delete",
-			consumption_log.BatchDeleteConsumptionLog,
+			consumption_log.HttpPostConsumptionLogBatchDelete,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},
 		},
 		{
 			"GET /consumption_log",
-			consumption_log.ListConsumptionLogs,
+			consumption_log.HttpGetConsumptionLog,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
 			"POST /consumption_log",
-			consumption_log.PostConsumptionLog,
+			consumption_log.HttpPostConsumptionLog,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},
 		},
 		{
 			"GET /food",
-			food.ListFoods,
+			food.HttpGetFood,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
 			"GET /food/{id}",
-			food.GetFoodById,
+			food.HttpGetFoodId,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
 			"GET /recipe/add",
-			food.GetRecipeForm,
+			food.HttpGetRecipeAdd,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
 			"GET /recipe/{id}/copy",
-			food.GetRecipeCopyForm,
+			food.HttpGetRecipeIdCopy,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
 			"POST /recipe/{id}/copy",
-			food.CopyRecipe,
+			food.HtpPostRecipeIdCopy,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},
 		},
 		{
 			"POST /food",
-			food.PostFood,
+			food.HttpPostFood,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},
 		},
 		{
 			"GET /exercise",
-			exercise.ListExercises,
+			exercise.HttpGetExercise,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
 			"GET /exercise/{id}",
-			exercise.GetExerciseForm,
+			exercise.HttpGetExerciseId,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
 			"POST /exercise",
-			exercise.PostExercise,
+			exercise.HttpPostExercise,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},
 		},
 		{
 			"GET /exercise_log",
-			exercise.ListExerciseLogs,
+			exercise.HttpGetExerciseLog,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
 			"POST /exercise_log",
-			exercise.PostExerciseLog,
+			exercise.HttpPostExerciseLog,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},
 		},
 		{
 			"POST /exercise_log/batch-patch",
-			exercise.BatchPatchExerciseLog,
+			exercise.HttpPostExerciseLogBatchPatch,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},
 		},
 		{
 			"POST /exercise_log/batch-delete",
-			exercise.BatchDeleteExerciseLog,
+			exercise.HttpPostExerciseLogBatchDelete,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},
 		},
 		{
 			"GET /exercise-log/exercise-with-history",
-			exercise.GetExercisesWithHistory,
+			exercise.HttpExerciseLogWithHistory,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},
 		},
 		{
 			"GET /body_part",
-			body_part.ListBodyParts,
+			body_part.HttpGetBodyPart,
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
 			"POST /body_part",
-			body_part.PostBodyPart,
+			body_part.HttpPostBodyPart,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},
 		},
 	}

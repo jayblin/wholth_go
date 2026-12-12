@@ -404,37 +404,37 @@ td {
   gap: spacing.$xs;
 }
 
-.suggestion_list {
-  flex: 1 0 100%;
-  display: grid;
-  gap: 8px;
-  grid-template-columns: 1fr 1fr;
-
-  @media (max-width: breakpoint.$md) {
-    grid-template-columns: 1fr;
-  }
-
-  li {
-    display: flex;
-    gap: spacing.$sm;
-    overflow: hidden;
-    // border-radius: var(--s-b-r);
-    position: relative;
-
-    > div {
-      display: flex;
-      gap: spacing.$xs;
-      flex-wrap: wrap;
-      align-items: center;
-      overflow: hidden;
-
-      > span {
-        overflow: hidden;
-        flex: 1 0 100%;
-      }
-    }
-  }
-}
+// .suggestion_list {
+//   flex: 1 0 100%;
+//   display: grid;
+//   gap: 8px;
+//   grid-template-columns: 1fr 1fr;
+//
+//   @media (max-width: breakpoint.$md) {
+//     grid-template-columns: 1fr;
+//   }
+//
+//   li {
+//     display: flex;
+//     gap: spacing.$sm;
+//     overflow: hidden;
+//     // border-radius: var(--s-b-r);
+//     position: relative;
+//
+//     > div {
+//       display: flex;
+//       gap: spacing.$xs;
+//       flex-wrap: wrap;
+//       align-items: center;
+//       overflow: hidden;
+//
+//       > span {
+//         overflow: hidden;
+//         flex: 1 0 100%;
+//       }
+//     }
+//   }
+// }
 
 .loading {
   opacity: 0.5;
@@ -540,14 +540,6 @@ details {
 
   output {
     color: color.$complementary-d;
-  }
-}
-
-#ingredient-search {
-  li {
-    input {
-      max-width: 7ch;
-    }
   }
 }
 
@@ -871,11 +863,15 @@ select#body-parts {
 }
 
 .ingredient-list {
-  li {
+  > li {
     display: grid;
     grid-template-columns: auto;
     gap: spacing.$sm;
     border-top: 1px dashed color.$primary-c;
+
+    input {
+      max-width: 7ch;
+    }
 
     > div:nth-child(2) {
       display: flex;
@@ -887,7 +883,7 @@ select#body-parts {
 }
 
 .nutrient-list {
-  li {
+  > li {
     display: grid;
     grid-template-columns: auto;
     gap: spacing.$sm;
@@ -898,6 +894,35 @@ select#body-parts {
       align-items: center;
       gap: spacing.$sm;
       justify-self: end;
+    }
+  }
+}
+
+#ingredient-multi-get-list {
+  display: flex;
+  flex-flow: row;
+  overflow: auto;
+  width: 100%;
+  scroll-snap-type: both mandatory;
+  overscroll-behavior-x: contain;
+
+  > li {
+    scroll-snap-align: center;
+    width: 80%;
+    flex-shrink: 0;
+    border: 1px dashed color.$primary-d;
+    border-radius: spacing.$md;
+    padding: spacing.$xs;
+    display: grid;
+    gap: spacing.$sm;
+    grid-auto-rows: max-content;
+
+    input[type="number"] {
+      width: 7ch;
+    }
+
+    .suggestion_list li > label{
+      justify-content: space-between;
     }
   }
 }

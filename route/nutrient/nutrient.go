@@ -65,7 +65,7 @@ type ListFoodNutrientsPage struct {
 	util.PaginatableList[wholth.FoodNutrient]
 }
 
-func ListNutrients(w http.ResponseWriter, r *http.Request) {
+func HttpGetNutrient(w http.ResponseWriter, r *http.Request) {
 	// sess, _ := session.Get(r)
 	query := r.URL.Query()
 	titles_raw := util.ModifyQueryForSearch(query.Get("q"))

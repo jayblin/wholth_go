@@ -16,7 +16,7 @@ type ListBodyPartPage struct {
 	PostForm wholth.PostBodyPartForm
 }
 
-func ListBodyParts(w http.ResponseWriter, r *http.Request) {
+func HttpGetBodyPart(w http.ResponseWriter, r *http.Request) {
 	// q := util.QueryPaginationExtract(r.URL)
 	// container.AddBreadcrumb("ListBodyParts")
 
@@ -48,7 +48,7 @@ func ListBodyParts(w http.ResponseWriter, r *http.Request) {
 	)
 }
 
-func PostBodyPart(w http.ResponseWriter, r *http.Request) {
+func HttpPostBodyPart(w http.ResponseWriter, r *http.Request) {
 	form, err, sev := wholth.SaveBodyPart(r)
 
 	if nil != err {

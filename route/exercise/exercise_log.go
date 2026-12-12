@@ -43,7 +43,7 @@ type ListExerciseLogPage struct {
 	PostForm PostExerciseLogForm
 }
 
-func ListExerciseLogs(w http.ResponseWriter, r *http.Request) {
+func HttpGetExerciseLog(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 
 	now := time.Now()
@@ -317,7 +317,7 @@ func deleteExerciseLog(r *http.Request, exerciseId string, userId string) (error
 	return err, sev
 }
 
-func PostExerciseLog(w http.ResponseWriter, r *http.Request) {
+func HttpPostExerciseLog(w http.ResponseWriter, r *http.Request) {
 	form := parseExerciseLogForm(r)
 	isNew := "" == form.Exercise.Id
 
@@ -459,11 +459,11 @@ func batchExerciseLog(action BatchAction, w http.ResponseWriter, r *http.Request
 	)
 }
 
-func BatchPatchExerciseLog(w http.ResponseWriter, r *http.Request) {
+func HttpPostExerciseLogBatchPatch(w http.ResponseWriter, r *http.Request) {
 	batchExerciseLog(BatchPatch, w, r)
 }
 
-func BatchDeleteExerciseLog(w http.ResponseWriter, r *http.Request) {
+func HttpPostExerciseLogBatchDelete(w http.ResponseWriter, r *http.Request) {
 	batchExerciseLog(BatchDelete, w, r)
 }
 
@@ -502,7 +502,7 @@ func prepareExerciseHistory(r *http.Request) ([]wholth.Exercise, error, logger.S
 	return result, nil, sev
 }
 
-func GetExercisesWithHistory(w http.ResponseWriter, r *http.Request) {
+func HttpExerciseLogWithHistory(w http.ResponseWriter, r *http.Request) {
 	// 1. get exercises
 	pagination := util.QueryPaginationExtract(r.URL)
 

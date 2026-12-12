@@ -243,6 +243,8 @@ func CsrfTokenValidatorMiddleware(next http.Handler) http.Handler {
 		}
 
 		expected_token := GenerateScrfToken(sess)
+		// logger.Info("token_expected = " + expected_token)
+		// logger.Info("token_actual = " + token)
 
 		if expected_token != token {
 			logger.Info("AUSTERIA")

@@ -19,7 +19,7 @@ type ListExercisePage struct {
 	util.PaginatableList[wholth.Exercise]
 }
 
-func ListExercises(w http.ResponseWriter, r *http.Request) {
+func HttpGetExercise(w http.ResponseWriter, r *http.Request) {
 	pagination := util.QueryPaginationExtract(r.URL)
 
 	list, err, sev := wholth.FetchExerciseList(r, pagination)
@@ -85,7 +85,7 @@ func (r PostExercisePage) IsExerciseTypeSelected(exerciseTypeId string) bool {
 	return r.PostForm.Exercise.PreferredType.Id == exerciseTypeId
 }
 
-func GetExerciseForm(w http.ResponseWriter, r *http.Request) {
+func HttpGetExerciseId(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	form := wholth.PostExerciseForm{}
 
@@ -176,7 +176,7 @@ func parseForm(r *http.Request) wholth.PostExerciseForm {
 	return form
 }
 
-func PostExercise(w http.ResponseWriter, r *http.Request) {
+func HttpPostExercise(w http.ResponseWriter, r *http.Request) {
 	form := parseForm(r)
 	isNew := "" == form.Exercise.Id
 	err, sev := wholth.SaveExercise(r, &form)

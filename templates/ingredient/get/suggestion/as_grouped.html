@@ -1,0 +1,14 @@
+{{define "suggestion"}}
+<li>
+    <label>
+        <!-- <a href="/food/{{.Id}}"><h2>{{.Title}}</h2></a> -->
+        {{.Title}}
+        <input
+            type="radio"
+            name="ingredient_group_{{.GroupId}}_food_id" 
+            value="{{.Id}}"
+        >
+    </label>
+<hr >
+</li>
+{{end}}

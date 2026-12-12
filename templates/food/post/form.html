@@ -4,6 +4,16 @@
 
 {{template "search_form_v3" .PostForm.Nutrients}}
 
+<div id="ingredient-multi-get-search-container"></div>
+
+<form
+    id="ingredient_multi_get_form"
+    method="post"
+    action="/ingredient/multi-get"
+    target="htmz"
+>
+</form>
+
 <form 
     id="food-post-form"
     method="post"
@@ -154,6 +164,11 @@
         </ul>
         <hr >
         {{template "search_v3" .PostForm.Ingredients}}
+        <hr >
+        <label for="ingredient_text_list">Свободный список</label>
+        <textarea name="ingredient_text_list" form="ingredient_multi_get_form" rows="6" cols="24"></textarea>
+        <button form="ingredient_multi_get_form">Найти по свободному списку</button>
+        <ul id="ingredient-multi-get-list"></ul>
     </fieldset>
     <fieldset id="nutrient-search">
         <legend>Нутриенты - {{len .PostForm.Nutrients.Values}}шт.</legend>

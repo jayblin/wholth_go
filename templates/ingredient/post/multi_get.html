@@ -1,0 +1,51 @@
+<div id="ingredient-multi-get-search-container">
+{{range $index, $value := .Values}}
+    {{template "search_form_v3" .}}
+    <input
+        type="hidden"
+        name="result_container_id"
+        form="{{.SearchForm.Id}}"
+        value="{{.SearchForm.Id}}"
+    >
+    <input
+        type="hidden"
+        name="as_grouped"
+        form="{{.SearchForm.Id}}"
+        value="{{$index}}"
+    >
+{{end}}
+</div>
+
+<ul id="ingredient-multi-get-list">
+{{/* Предполагается, что $index равен тому что лежит в полу GroupId у сущности FoodWithGroupId */}}
+{{range $index, $line := .Lines}}
+    <li>
+        <!-- <span>{{$index}}</span> -->
+        <b>{{$line}}</b>
+        <label data-toggleable_bubble>
+            Активировано
+            <input
+                type="checkbox"
+                checked
+                name="ingredient_group_{{$index}}_active"
+                onclick="disableSiblings(event)"
+            ></button>
+        </label>
+        <label>
+            Масса
+            <input
+                type="number"
+                name="ingredient_group_{{$index}}_mass"
+                value="{{(index $.Values $index).Mass}}"
+            >
+            г.
+        </label>
+        <input
+            type="hidden"
+            name="ingredient_group"
+            value="{{$index}}"
+        >
+        {{template "search_v3" (index $.Values $index)}}
+    </li>
+{{end}}
+</ul>
