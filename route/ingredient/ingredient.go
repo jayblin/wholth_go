@@ -262,9 +262,13 @@ func HttpGetIngredient(w http.ResponseWriter, r *http.Request) {
 }
 
 func HttpPostIngredientMultiGet(w http.ResponseWriter, r *http.Request) {
-	// query := r.URL.Query()
-	// text := query.Get("ingredient_text_list")
-	text := r.PostFormValue("ingredient_text_list")
+	var root_template = "templates/ingredient/post/multi_get.html"
+	var text = r.PostFormValue("ingredient_text_list")
+
+	if "" == text {
+		root_template = "templates/ingredient/post/multi_get_q.html"
+		text = r.PostFormValue("q")
+	}
 
 	type MapElement struct {
 		util.PaginatableList[wholth.Food]
@@ -323,7 +327,8 @@ func HttpPostIngredientMultiGet(w http.ResponseWriter, r *http.Request) {
 			Error:           err,
 		}
 		element.SearchForm.Id = fmt.Sprintf("ingredient-search-sub-%d", i)
-		element.SearchForm.Action = "/ingredient"
+		element.SearchForm.Action = "/ingredient/multi-get"
+		element.SearchForm.Method = "POST"
 		// result[line] = element
 		lines = append(lines, line)
 		result = append(result, element)
@@ -339,7 +344,7 @@ func HttpPostIngredientMultiGet(w http.ResponseWriter, r *http.Request) {
 		w,
 		r,
 		htmlPage,
-		"templates/ingredient/post/multi_get.html",
+		root_template,
 
 		"templates/ingredient/get/suggestion/as_grouped.html",
 
