@@ -898,7 +898,7 @@ select#body-parts {
   }
 }
 
-#ingredient-multi-get-list {
+#ingredient-multi-get-list, #food-multi-get-list {
   display: flex;
   flex-flow: row;
   overflow: auto;
@@ -916,6 +916,7 @@ select#body-parts {
     display: grid;
     gap: spacing.$sm;
     grid-auto-rows: max-content;
+    justify-items: end;
 
     input[type="number"] {
       width: 7ch;
@@ -923,6 +924,10 @@ select#body-parts {
 
     .suggestion_list li > label{
       justify-content: space-between;
+    }
+
+    > b {
+      width: 100%;
     }
   }
 }

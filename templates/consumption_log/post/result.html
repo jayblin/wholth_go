@@ -1,11 +1,11 @@
 {{block "consumption_log_post_result" .}}
 <output
-    id="consumption_log-post-result"
-    class="status {{.PostForm.ResultStatus}}"
+    id="consumption_log-post-result-{{.GroupId}}"
+    class="status {{.Status.Alias}}"
     form="consumption_log-post-form"
 >
-{{if ne "" .PostForm.ResultMessage}}
-    {{.PostForm.ResultMessage}}
+{{if ne "" .Status.Message}}
+    {{.Status.Message}}
     {{template "progress" .}}
 {{end}}
 </output>

@@ -21,7 +21,7 @@
 <form
     id="{{.SearchForm.Id}}"
     action="{{.SearchForm.Action}}"
-    method="get"
+    method="{{or .SearchForm.Method "get"}}"
     target="htmz"
     novalidate
     onsubmit="searchOnSubmit(event)"

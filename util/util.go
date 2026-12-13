@@ -109,7 +109,9 @@ func (p *ToggleableTrait) Toggleable_Value() string {
 
 type QueryPagination struct {
 	Limit      uint64
+	// ZERO BASED
 	PageNumber uint64
+	// Deprecated: move "Q" to `SearchFrom` struct
 	Q          string
 }
 
@@ -144,6 +146,33 @@ func QueryPaginationExtract(u *url.URL) QueryPagination {
 	return result
 }
 
+func PaginationExtractFromPostForm(r *http.Request) QueryPagination {
+	result := QueryPagination{}
+
+	var limit, limit_err = strconv.ParseUint(r.PostFormValue("limit"), 10, 64)
+
+	if nil != limit_err || 0 == limit {
+		result.Limit = 20
+	} else if limit > 100 {
+		result.Limit = 100
+	} else {
+		result.Limit = limit
+	}
+
+	page_number, page_number_err := strconv.ParseUint(r.PostFormValue("page_number"), 10, 64)
+
+	if nil != page_number_err || 0 == page_number {
+		result.PageNumber = 0
+	} else {
+		// check for int overflow
+		result.PageNumber = page_number - 1
+	}
+
+	result.Q = ModifyQueryForSearch(r.PostFormValue("q"))
+
+	return result
+}
+
 // todo move to route namespace
 func TextResponse(w http.ResponseWriter, status int, text string) {
 	w.Header().Add("content-type", "text/plain;charset=utf-8")
@@ -154,4 +183,5 @@ func TextResponse(w http.ResponseWriter, status int, text string) {
 type SearchForm struct {
 	Id     string
 	Action string
+	Method string
 }

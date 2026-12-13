@@ -216,6 +216,11 @@ func main() {
 			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
 		},
 		{
+			"POST /consumption_log/food-multi-get",
+			consumption_log.HttpPostConsumptionLogFoodMultiGet,
+			[]string{"gzip", "container", "session", "csrf-generator", "authentication"},
+		},
+		{
 			"POST /consumption_log",
 			consumption_log.HttpPostConsumptionLog,
 			[]string{"gzip", "container", "session", "csrf-validator", "csrf-generator", "authentication"},

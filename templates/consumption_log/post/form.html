@@ -1,9 +1,15 @@
 {{define "consumption_log_post_form"}}
 
-{{template "search_form_v3" .FoodSearchForm}}
+<div id="food-multi-get-search-container"></div>
 
-<input type="hidden" name="as_radio" value="1" form="{{.FoodSearchForm.Id}}" >
-<input type="hidden" name="limit" value="5" form="{{.FoodSearchForm.Id}}" >
+<form
+    id="food_multi_get_form"
+    method="post"
+    action="/consumption_log/food-multi-get"
+    target="htmz"
+>
+</form>
+
 <form 
     id="consumption_log-post-form"
     method="post"
@@ -12,63 +18,12 @@
     onsubmit="onSubmit(event)"
 >
     <fieldset>
-        <legend>Инфа</legend>
-        <label>
-            Вес, г.
-            <input
-                name="mass"
-                type="number"
-                {{/* inputmode="numeric" */}}
-                min="1"
-                value="{{.PostForm.Mass}}"
-                required
-            >
-        </label>
-        <hr>
-        <span>Когда?</span>
-        <div class="created_at">
-            <input
-                name="consumed_at_date"
-                type="date"
-                value="{{.PostForm.ConsumedAt.Date}}"
-                required
-                autocomplete="off"
-            >
-            <input
-                name="consumed_at_time"
-                type="time"
-                value="{{.PostForm.ConsumedAt.Time}}"
-                required
-                autocomplete="off"
-            >
-            <button
-                onclick="
-                const now=new Date();
-                this.form.consumed_at_date.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-                this.form.consumed_at_time.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:00`;
-                "
-                type="button"
-            >NOW</button>
-        </div>
+        <label for="food_text_list">Свободный список</label>
+        <textarea name="food_text_list" form="food_multi_get_form" rows="6" cols="24"></textarea>
+        <button form="food_multi_get_form">Найти по свободному списку</button>
+        <ul id="food-multi-get-list"></ul>
     </fieldset>
 
-    <fieldset id="food-suggestor">
-        <legend>Пища</legend>
-        {{template "search_v3" .FoodSearchForm}}
-        {{/*
-        <search>
-            <button
-                formaction="/food#food-suggestor-result"
-                formmethod="get"
-                formtarget="htmz"
-                formnovalidate=""
-            >&#8981;</button>
-            {{template "food_suggestion_list" .}}
-        </search>
-        */}}
-    </fieldset>
-
-    <input type="hidden" name="id" value="{{.PostForm.Id}}" >
     <input type="hidden" name="csrf-token" value="{{.Session.CsrfToken}}" >
 </form>
 

@@ -127,15 +127,14 @@ func ConsumptionLogPageNew(perPage uint64) (ConsumptionLogPage, error) {
 }
 
 type ConsumptionLogPostForm struct {
-	util.Toggleable
+	util.Status
 	Id         string
 	FoodId     string
 	FoodTitle  string
 	Mass       string
 	ConsumedAt DateTime
-	// todo use util struct
-	ResultStatus  string
-	ResultMessage string
+	GroupId    string
+	Active     bool
 }
 
 func SaveConsumptionLog(form *ConsumptionLogPostForm, userId string) (string, error) {

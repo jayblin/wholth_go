@@ -1,7 +1,6 @@
 package ingredient
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -10,7 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"wholth_go/cache"
-	"wholth_go/container"
 	"wholth_go/logger"
 	"wholth_go/route"
 	"wholth_go/util"
@@ -156,11 +154,6 @@ func IngredientsFromRequest(query url.Values) []wholth.Ingredient {
 	return result
 }
 
-type FoodWithGroupId struct {
-	wholth.Food
-	GroupId string
-}
-
 type ListIngredientsPage struct {
 	route.HtmlPage
 	util.SearchForm
@@ -268,98 +261,13 @@ func HttpGetIngredient(w http.ResponseWriter, r *http.Request) {
 	)
 }
 
-func getIngredients(r *http.Request, tokens []string, group_id string) (
-	util.PaginatableList[FoodWithGroupId], error, logger.Severity) {
-
-	list := util.PaginatableList[FoodWithGroupId]{}
-	pagination := util.QueryPaginationExtract(r.URL)
-
-	binds := make([]wholth.Bindable, 4)
-
-	combinedTokens := ""
-
-	strings.Join(tokens, " ")
-	for _, title := range tokens {
-		var cnt = strings.Count(title, " ")
-		cnt += strings.Count(title, "\r")
-		cnt += strings.Count(title, "\n")
-
-		if cnt == len(title) {
-			continue
-		}
-
-		trimmed := strings.Trim(title, " \n\r")
-
-		combinedTokens += trimmed + "* "
-	}
-
-	if "" == combinedTokens {
-		return list, errors.New("NO_TOKENS"), logger.NOTICE
-	}
-
-	res, err, sev := wholth.ExecStmtResultNew()
-	defer res.ContainedDelete(container.Instance(r))
-
-	// limit
-	binds[0].Value = "10"
-	// page
-	binds[1].Value = strconv.FormatUint(pagination.PageNumber, 10)
-	// locale
-	binds[2].Value = wholth.DEFAULT_LOCALE_ID
-	// title
-	binds[3].Value = "{title}:(" + combinedTokens + ")"
-
-	err, sev = res.Bind2(binds)
-
-	if nil != err {
-		return list, err, sev
-	}
-
-	err, sev = res.Fetch("food_select.sql")
-
-	if nil != err {
-		return list, err, sev
-	}
-
-	sz := res.RowCount()
-
-	if 0 == sz {
-		return list, nil, logger.DEBUG
-	}
-
-	cnt, _ := strconv.ParseUint(res.At(0, 0), 10, 64)
-	list.Pagination.PageCurrent = 1
-	list.Pagination.Count = cnt
-	list.Pagination.PageMax = uint64(math.Ceil(float64(cnt) / float64(pagination.Limit)))
-	list.Values = make([]FoodWithGroupId, sz-1)
-	list.Q = strings.Join(tokens, " ")
-
-	for i := range sz - 1 {
-		j := uint(i + 1)
-		item := FoodWithGroupId{}
-		item.Food = wholth.Food{
-			Id:              res.At(j, 0),
-			Title:           res.At(j, 1),
-			PrepTime:        res.At(j, 2),
-			TopNutrient:     res.At(j, 3),
-			IngredientsMass: res.At(j, 4),
-		}
-		item.GroupId = group_id
-		list.Values[i] = item
-
-		cache.Set(wholth.CACHE_FOOD, item.Food.Id, item.Food)
-	}
-
-	return list, err, sev
-}
-
 func HttpPostIngredientMultiGet(w http.ResponseWriter, r *http.Request) {
 	// query := r.URL.Query()
 	// text := query.Get("ingredient_text_list")
 	text := r.PostFormValue("ingredient_text_list")
 
 	type MapElement struct {
-		util.PaginatableList[FoodWithGroupId]
+		util.PaginatableList[wholth.Food]
 		util.SearchForm
 		Mass  uint64
 		Error error
@@ -403,7 +311,7 @@ func HttpPostIngredientMultiGet(w http.ResponseWriter, r *http.Request) {
 			tokens = tokens[:len(tokens)-1]
 		}
 
-		list, err, _ := getIngredients(r, tokens, strconv.FormatUint(i-1, 10))
+		list, err, _ := wholth.FindGroupedFoodsByToken(r, tokens, strconv.FormatUint(i-1, 10))
 
 		if nil != err && err.Error() == "NO_TOKENS" {
 			continue

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math"
 	"net/http"
+	"strconv"
+	"strings"
 	"time"
 
 	// "wholth_go/logger"
@@ -13,6 +15,8 @@ import (
 	"wholth_go/util"
 	"wholth_go/wholth"
 )
+
+const GROUP_ID_MAIN = "main"
 
 type MapElement struct {
 	NutrientAmountSum struct {
@@ -28,16 +32,14 @@ type ListConsumptionLogsPage struct {
 	route.HtmlPage
 	util.Pagination
 	util.SearchForm
-	Groups         []string
-	Map            map[string]MapElement
-	Q              string
-	PostForm       wholth.ConsumptionLogPostForm
-	ConsumedFrom   wholth.DateTime
-	ConsumedTo     wholth.DateTime
-	FoodSearchForm struct {
-		util.SearchForm
-		util.PaginatableList[wholth.Food]
-	}
+	util.Status
+	Groups       []string
+	Map          map[string]MapElement
+	Q            string
+	PostForms    []wholth.ConsumptionLogPostForm
+	ConsumedFrom wholth.DateTime
+	ConsumedTo   wholth.DateTime
+	GroupId      string
 }
 
 func HttpGetConsumptionLog(w http.ResponseWriter, r *http.Request) {
@@ -127,11 +129,8 @@ func HttpGetConsumptionLog(w http.ResponseWriter, r *http.Request) {
 	// }
 
 	htmlPage := ListConsumptionLogsPage{
-		HtmlPage: route.DefaultHtmlPage(r),
-		Groups:   groups,
-		PostForm: wholth.ConsumptionLogPostForm{
-			Mass: "",
-		},
+		HtmlPage:     route.DefaultHtmlPage(r),
+		Groups:       groups,
 		ConsumedFrom: from,
 		ConsumedTo:   to,
 		Map:          mapped,
@@ -140,11 +139,10 @@ func HttpGetConsumptionLog(w http.ResponseWriter, r *http.Request) {
 			Id:     "consumption_log-search-form",
 			Action: "/consumption_log",
 		},
+		GroupId: GROUP_ID_MAIN,
 	}
 	htmlPage.Meta.Title = "Логи"
 	htmlPage.Meta.Description = "Логи поедания"
-	htmlPage.FoodSearchForm.SearchForm.Id = wholth.FORM_FOOD_LIST
-	htmlPage.FoodSearchForm.SearchForm.Action = wholth.ROUTE_FOOD_LIST
 
 	as_subdoc := q.Get("as_subdoc")
 
@@ -186,31 +184,27 @@ func HttpGetConsumptionLog(w http.ResponseWriter, r *http.Request) {
 
 type PostConsumptionLogPage struct {
 	route.HtmlPage
-	PostForm wholth.ConsumptionLogPostForm
+	util.Status
+	PostForms []wholth.ConsumptionLogPostForm
+	GroupId   string
 }
 
 func HttpPostConsumptionLog(w http.ResponseWriter, r *http.Request) {
 	r.ParseForm()
 
-	form := wholth.ConsumptionLogPostForm{
-		Id:            r.PostForm.Get("id"),
-		FoodId:        r.PostForm.Get("food_id"),
-		FoodTitle:     r.PostForm.Get("q"),
-		Mass:          r.PostForm.Get("mass"),
-		ResultStatus:  "",
-		ResultMessage: "",
+	var groups = make([]string, 0)
+
+	if r.Form.Has("food_group") {
+		groups = append(groups, r.Form["food_group"]...)
 	}
 
-	form.ConsumedAt = wholth.DateTimeCreate(
-		r.PostForm.Get("consumed_at_date"),
-		r.PostForm.Get("consumed_at_time"))
+	page := PostConsumptionLogPage{
+		GroupId: GROUP_ID_MAIN,
+	}
 
-	_, consumedAtErr := form.ConsumedAt.ToTime()
-
-	if nil != consumedAtErr {
-		page := PostConsumptionLogPage{}
-		page.PostForm.ResultStatus = "error"
-		page.PostForm.ResultMessage = "Невалидная дата поедания!"
+	if 0 == len(groups) || 100 < len(groups) {
+		page.Status.Alias = "error"
+		page.Status.Message = "Некорректное кол-во запрошенных изменений! (Мин=0 и Макс=100)"
 
 		route.RenderHtmlTemplates(
 			w,
@@ -219,29 +213,54 @@ func HttpPostConsumptionLog(w http.ResponseWriter, r *http.Request) {
 			"templates/consumption_log/post/result.html",
 			"templates/utils/progress.html",
 		)
-
 		return
 	}
 
 	sess_v := r.Context().Value(session.SessionKey)
 	sess := sess_v.(session.HttpSession)
 
-	status, err := wholth.SaveConsumptionLog(&form, sess.UserId)
+	forms := make([]wholth.ConsumptionLogPostForm, len(groups))
 
-	page := PostConsumptionLogPage{
-		route.DefaultHtmlPage(r),
-		form,
+	for i, group_id := range groups {
+		forms[i] = wholth.ConsumptionLogPostForm{
+			Id:        r.PostForm.Get(fmt.Sprintf("food_group_%s_id", group_id)),
+			FoodId:    r.PostForm.Get(fmt.Sprintf("food_group_%s_food_id", group_id)),
+			FoodTitle: "",
+			Mass:      r.PostForm.Get(fmt.Sprintf("food_group_%s_mass", group_id)),
+			GroupId:   group_id,
+			Active:    false,
+		}
+
+		forms[i].ConsumedAt = wholth.DateTimeCreate(
+			r.PostForm.Get(fmt.Sprintf("food_group_%s_consumed_at_date", group_id)),
+			r.PostForm.Get(fmt.Sprintf("food_group_%s_consumed_at_time", group_id)))
+
+		_, consumedAtErr := forms[i].ConsumedAt.ToTime()
+
+		if nil != consumedAtErr {
+			forms[i].Active = true
+			forms[i].Status.Alias = "error"
+			forms[i].Status.Message = "Невалидная дата поедания!"
+			continue
+		}
+
+		status, err := wholth.SaveConsumptionLog(&forms[i], sess.UserId)
+
+		if nil != err {
+			forms[i].Status.Alias = status
+			forms[i].Status.Message = err.Error()
+		} else {
+			forms[i].Status.Alias = status
+			forms[i].Status.Message = "Успешно сохранено!"
+		}
 	}
+
+	page.HtmlPage = route.DefaultHtmlPage(r)
+	page.PostForms = forms
 	page.Meta.Title = "Логи"
 	page.Meta.Description = "Логи поедания"
-
-	if nil != err {
-		page.PostForm.ResultStatus = status
-		page.PostForm.ResultMessage = err.Error()
-	} else {
-		page.PostForm.ResultStatus = status
-		page.PostForm.ResultMessage = "Успешно сохранено!"
-	}
+	page.Status.Alias = "success"
+	page.Status.Message = "Успешно сохранено!"
 
 	route.RenderHtmlTemplates(
 		w,
@@ -358,4 +377,107 @@ func HttpPostConsumptionLogBatchPatch(w http.ResponseWriter, r *http.Request) {
 
 func HttpPostConsumptionLogBatchDelete(w http.ResponseWriter, r *http.Request) {
 	batchConsumptionLog(BatchDelete, w, r)
+}
+
+func HttpPostConsumptionLogFoodMultiGet(w http.ResponseWriter, r *http.Request) {
+	var root_template = "templates/consumption_log/post/food_multi_get.html"
+	var text = r.PostFormValue("food_text_list")
+
+	if "" == text {
+		root_template = "templates/consumption_log/post/food_multi_get_q.html"
+		text = r.PostFormValue("q")
+	}
+
+	result_container_id := r.PostFormValue("result_container_id")
+
+	type MapElement struct {
+		util.PaginatableList[wholth.Food]
+		util.SearchForm
+		util.Status
+		GroupId string
+		Mass    uint64
+		Error   error
+	}
+
+	type ResultPage struct {
+		route.HtmlPage
+		Lines  []string
+		Values []MapElement
+	}
+
+	lines := make([]string, 0)
+	result := make([]MapElement, 0)
+
+	var i = uint64(0)
+	for line := range strings.Lines(text) {
+		i++
+
+		if 0 == len(line) {
+			continue
+		}
+
+		tokens := strings.SplitN(line, " ", 10)
+
+		if 0 == len(tokens) {
+			continue
+		}
+
+		// if "" == strings.Trim(tokens[len(tokens)-1], " \r\n") {
+		// 	continue
+		// }
+
+		var mass = uint64(0)
+
+		if len(tokens) > 1 {
+			raw := strings.Trim(tokens[len(tokens)-1], " \r\n")
+			mass, _ = strconv.ParseUint(raw, 10, 64)
+
+			tokens = tokens[:len(tokens)-1]
+		}
+
+		list, err, _ := wholth.FindGroupedFoodsByToken(r, tokens, strconv.FormatUint(i-1, 10))
+
+		if nil != err && err.Error() == "NO_TOKENS" {
+			continue
+		}
+
+		element := MapElement{
+			PaginatableList: list,
+			Mass:            mass,
+			GroupId:         strconv.FormatInt(int64(i-1), 10),
+			Error:           err,
+		}
+		element.SearchForm.Action = "/consumption_log/food-multi-get"
+		element.SearchForm.Method = "POST"
+		element.SearchForm.Id = result_container_id
+
+		if "" == element.SearchForm.Id {
+			element.SearchForm.Id = fmt.Sprintf("food-search-sub-%d", i)
+		}
+
+		// result[line] = element
+		lines = append(lines, line)
+		result = append(result, element)
+	}
+
+	htmlPage := ResultPage{
+		HtmlPage: route.DefaultHtmlPage(r),
+		// Map: result,
+		Lines:  lines,
+		Values: result,
+	}
+	route.RenderHtmlTemplates(
+		w,
+		r,
+		htmlPage,
+		root_template,
+
+		"templates/food/get/suggestion/as_grouped.html",
+
+		"templates/consumption_log/post/result.html",
+
+		"templates/utils/search.html",
+		"templates/utils/paginator.html",
+		"templates/utils/progress.html",
+	)
 }

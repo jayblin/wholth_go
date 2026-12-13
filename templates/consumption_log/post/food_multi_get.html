@@ -1,0 +1,76 @@
+<div id="food-multi-get-search-container">
+{{range $index, $value := .Values}}
+    {{template "search_form_v3" .}}
+    <input
+        type="hidden"
+        name="result_container_id"
+        form="{{.SearchForm.Id}}"
+        value="{{.SearchForm.Id}}"
+    >
+    <input
+        type="hidden"
+        name="as_grouped"
+        form="{{.SearchForm.Id}}"
+        value="{{$index}}"
+    >
+    <input type="hidden" name="id" value="food_group_{{$index}}_id" >
+{{end}}
+</div>
+
+<ul id="food-multi-get-list">
+{{/* Предполагается, что $index равен тому что лежит в поле GroupId у сущности FoodWithGroupId */}}
+{{range $index, $line := .Lines}}
+    <li>
+
+        {{template "consumption_log_post_result" (index $.Values $index)}}
+
+        <b>{{$line}}</b>
+        <label data-toggleable_bubble>
+            Активировано
+            <input
+                type="checkbox"
+                checked
+                name="food_group_{{$index}}_active"
+                onclick="disableSiblings(event)"
+            ></button>
+        </label>
+        <label>
+            Масса
+            <input
+                type="number"
+                name="food_group_{{$index}}_mass"
+                value="{{(index $.Values $index).Mass}}"
+            >
+            г.
+        </label>
+            <input
+                name="food_group_{{$index}}_consumed_at_date"
+                type="date"
+                required
+                autocomplete="off"
+            >
+            <input
+                name="food_group_{{$index}}_consumed_at_time"
+                type="time"
+                required
+                autocomplete="off"
+            >
+            <button
+                onclick="
+                const now=new Date();
+                this.form['food_group_{{$index}}_consumed_at_date'].value =
+                    `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                this.form['food_group_{{$index}}_consumed_at_time'].value =
+                    `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:00`;
+                "
+                type="button"
+            >NOW</button>
+        <input
+            type="hidden"
+            name="food_group"
+            value="{{$index}}"
+        >
+        {{template "search_v3" (index $.Values $index)}}
+    </li>
+{{end}}
+</ul>

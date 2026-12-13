@@ -6,8 +6,15 @@ package wholth
 import "C"
 import (
 	"errors"
+	"math"
+	"net/http"
+	"strconv"
+	"strings"
 	"unsafe"
 	"wholth_go/cache"
+	"wholth_go/container"
+	"wholth_go/logger"
+	"wholth_go/util"
 )
 
 /** @deprecated move to routes when ready */
@@ -23,6 +30,9 @@ type Food struct {
 	PrepTime        string
 	TopNutrient     string
 	IngredientsMass string
+
+	// non datababse fields
+	GroupId string
 }
 
 func (f Food) EntityAlias() string {
@@ -88,4 +98,94 @@ func (t *FoodPage) At(i uint64) Food {
 	cache.Set(CACHE_FOOD, result.Id, result)
 
 	return result
+}
+
+type FindGroupedFoodsByTokenArgs struct {
+	Request *http.Request
+	Tokens []string
+	GroupId string
+}
+
+func FindGroupedFoodsByToken(r *http.Request, tokens []string, group_id string) (
+	util.PaginatableList[Food], error, logger.Severity) {
+
+	list := util.PaginatableList[Food]{}
+	pagination := util.PaginationExtractFromPostForm(r)
+
+	binds := make([]Bindable, 4)
+
+	combinedTokens := ""
+
+	strings.Join(tokens, " ")
+	for _, title := range tokens {
+		var cnt = strings.Count(title, " ")
+		cnt += strings.Count(title, "\r")
+		cnt += strings.Count(title, "\n")
+
+		if cnt == len(title) {
+			continue
+		}
+
+		trimmed := strings.Trim(title, " \n\r")
+
+		combinedTokens += trimmed + "* "
+	}
+
+	if "" == combinedTokens {
+		return list, errors.New("NO_TOKENS"), logger.NOTICE
+	}
+
+	res, err, sev := ExecStmtResultNew()
+	defer res.ContainedDelete(container.Instance(r))
+
+	// limit
+	binds[0].Value = "10"
+	// page
+	binds[1].Value = strconv.FormatUint(pagination.PageNumber, 10)
+	// locale
+	binds[2].Value = DEFAULT_LOCALE_ID
+	// title
+	binds[3].Value = "{title}:(" + combinedTokens + ")"
+
+	err, sev = res.Bind2(binds)
+
+	if nil != err {
+		return list, err, sev
+	}
+
+	err, sev = res.Fetch("food_select.sql")
+
+	if nil != err {
+		return list, err, sev
+	}
+
+	sz := res.RowCount()
+
+	if 0 == sz {
+		return list, nil, logger.DEBUG
+	}
+
+	cnt, _ := strconv.ParseUint(res.At(0, 0), 10, 64)
+	list.Pagination.PageCurrent = pagination.PageNumber + 1
+	list.Pagination.Count = cnt
+	list.Pagination.PageMax = uint64(math.Ceil(float64(cnt) / float64(pagination.Limit)))
+	list.Values = make([]Food, sz-1)
+	list.Q = strings.Join(tokens, " ")
+
+	for i := range sz - 1 {
+		j := uint(i + 1)
+		item := Food{
+			Id:              res.At(j, 0),
+			Title:           res.At(j, 1),
+			PrepTime:        res.At(j, 2),
+			TopNutrient:     res.At(j, 3),
+			IngredientsMass: res.At(j, 4),
+			GroupId: group_id,
+		}
+		list.Values[i] = item
+
+		cache.Set(CACHE_FOOD, item.Id, item)
+	}
+
+	return list, err, sev
 }
