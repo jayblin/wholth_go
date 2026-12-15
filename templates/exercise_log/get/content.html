@@ -5,7 +5,7 @@
     method="post"
     target="htmz"
     novalidate
-    onsubmit="onSubmit(event)"
+    onsubmit="loaderInstall(event)"
 >
     <input type="hidden" name="csrf-token" value="{{.Session.CsrfToken}}" />
 </form>
@@ -19,11 +19,13 @@
         form="exercise_log_batch_modal"
         formaction="/exercise_log/batch-patch"
         title="Изменить"
+        data-skip_disabler="1"
     >✎</button>
     <button
         form="exercise_log_batch_modal"
         formaction="/exercise_log/batch-delete"
         title="Удалить"
+        data-skip_disabler="1"
     >✄</button>
     <button onclick="window.scrollTo(0,0)">⇧</button>
 </div>

@@ -144,13 +144,13 @@ function disableSiblings(event) {
 }
 
 function onSubmit(event) {
-    event.preventDefault();
+    // event.preventDefault();
 
     loaderInstall(event);
 
     const form = event.target.form ?? event.target;
 
-    form.submit();
+    // form.submit();
 
     // Костыль для safari. Поля формы дисеблятся до того как форма отправится. гениально.
     setTimeout(() => {
