@@ -2,7 +2,7 @@ package logger
 
 import (
 	// "errors"
-	"fmt"
+	// "fmt"
 	"log"
 	"os"
 )
@@ -31,26 +31,34 @@ const (
 	DEBUG
 )
 
-var G_severity_name = map[Severity]string{
-	EMERGENCY: "EMERGENCY",
-	ALERT:     "ALERT",
-	CRITICAL:  "CRITICAL",
-	ERROR:     "ERROR",
-	WARNING:   "WARNING",
-	NOTICE:    "NOTICE",
-	INFO:      "INFO",
-	DEBUG:     "DEBUG",
-}
+// var G_severity_name = map[Severity]string{
+// 	EMERGENCY: "EMERGENCY",
+// 	ALERT:     "ALERT",
+// 	CRITICAL:  "CRITICAL",
+// 	ERROR:     "ERROR",
+// 	WARNING:   "WARNING",
+// 	NOTICE:    "NOTICE",
+// 	INFO:      "INFO",
+// 	DEBUG:     "DEBUG",
+// }
 
 var G_loggers = []*log.Logger{
-	log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[EMERGENCY]), log.Ltime),
-	log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[ALERT]), log.Ltime),
-	log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[CRITICAL]), log.Ltime),
-	log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[ERROR]), log.Ltime),
-	log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[WARNING]), log.Ltime),
-	log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[NOTICE]), log.Ltime),
-	log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[INFO]), log.Ltime),
-	log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[DEBUG]), log.Ltime),
+	// log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[EMERGENCY]), log.Ltime),
+	// log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[ALERT]), log.Ltime),
+	// log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[CRITICAL]), log.Ltime),
+	// log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[ERROR]), log.Ltime),
+	// log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[WARNING]), log.Ltime),
+	// log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[NOTICE]), log.Ltime),
+	// log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[INFO]), log.Ltime),
+	// log.New(os.Stdout, fmt.Sprintf("%s ", G_severity_name[DEBUG]), log.Ltime),
+	log.New(os.Stdout, "EMERGENCY ", log.Lmicroseconds|log.LUTC|log.Ldate|log.Ltime),
+	log.New(os.Stdout, "ALERT     ", log.Lmicroseconds|log.LUTC|log.Ldate|log.Ltime),
+	log.New(os.Stdout, "CRITICAL  ", log.Lmicroseconds|log.LUTC|log.Ldate|log.Ltime),
+	log.New(os.Stdout, "ERROR     ", log.Lmicroseconds|log.LUTC|log.Ldate|log.Ltime),
+	log.New(os.Stdout, "WARNING   ", log.Lmicroseconds|log.LUTC|log.Ldate|log.Ltime),
+	log.New(os.Stdout, "NOTICE    ", log.Lmicroseconds|log.LUTC|log.Ldate|log.Ltime),
+	log.New(os.Stdout, "INFO      ", log.Lmicroseconds|log.LUTC|log.Ldate|log.Ltime),
+	log.New(os.Stdout, "DEBUG     ", log.Lmicroseconds|log.LUTC|log.Ldate|log.Ltime),
 }
 
 func doLog(instance *log.Logger, message string, errs ...error) {

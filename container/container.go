@@ -5,17 +5,30 @@ import (
 	"fmt"
 	"math/rand"
 	"net/http"
+	"os"
+	// "time"
 	"wholth_go/logger"
 )
 
+// type Tag struct {
+// 	Time time.Time
+// 	Route string
+// 	// ClientIp
+// }
+
+// func Str(tag *Tag) string {
+// 	return fmt.Sprintf()
+// }
+
 type Container struct {
-	Tag string
+	Tag      string
+	LogCount int
 }
 
-func (c *Container) Log(severity logger.Severity, message string, errs ...error) {
-	logger.Log(severity, fmt.Sprintf("[%s]%s", c.Tag, message), errs...)
-	// logger.Log(severity, fmt.Sprintf("[%s][%s]", c.Tag, message), errs...)
-}
+// func (c *Container) Log(severity logger.Severity, message string, errs ...error) {
+// 	logger.Log(severity, fmt.Sprintf("[%s]%s", c.Tag, message), errs...)
+// 	// logger.Log(severity, fmt.Sprintf("[%s][%s]", c.Tag, message), errs...)
+// }
 
 var ContainerKey *Container
 
@@ -104,18 +117,18 @@ func Log(
 	if nil == instance {
 		logger.Log(
 			logger.EMERGENCY,
-			fmt.Sprintf("[ACCESS_TO_NULL_CONTAINER_INTANCE]%s", message),
+			fmt.Sprintf("0 xxxx %s", message),
 			errs...,
 		)
 	} else {
+		instance.LogCount = instance.LogCount + 1
 		logger.Log(
 			severity,
 			fmt.Sprintf(
-				"[%s]%s{\"request_path\":\"%s\",\"request_query\":\"%s\"}",
+				"%d %s %s",
+				instance.LogCount,
 				instance.Tag,
 				message,
-				r.URL.Path,
-				r.URL.RawQuery,
 			),
 			errs...,
 		)
