@@ -19,6 +19,7 @@ import (
 
 /** @deprecated move to routes when ready */
 const ROUTE_FOOD_LIST = "/food"
+
 /** @deprecated move to routes when ready */
 const FORM_FOOD_LIST = "food-search-form"
 
@@ -29,6 +30,7 @@ type Food struct {
 	Title           string
 	PrepTime        string
 	TopNutrient     string
+	CalibratedMass  string
 	IngredientsMass string
 
 	// non datababse fields
@@ -88,10 +90,10 @@ func (t *FoodPage) At(i uint64) Food {
 	val := *ptr
 
 	result := Food{
-		Id:          toStr(val.id),
-		Title:       toStr(val.title),
-		PrepTime:    toStr(val.preparation_time),
-		TopNutrient: toStr(val.top_nutrient),
+		Id:              toStr(val.id),
+		Title:           toStr(val.title),
+		PrepTime:        toStr(val.preparation_time),
+		TopNutrient:     toStr(val.top_nutrient),
 		IngredientsMass: toStr(val.ingredients_mass_g),
 	}
 
@@ -102,22 +104,27 @@ func (t *FoodPage) At(i uint64) Food {
 
 type FindGroupedFoodsByTokenArgs struct {
 	Request *http.Request
-	Tokens []string
+	Tokens  []string
 	GroupId string
 }
 
-func FindGroupedFoodsByToken(r *http.Request, tokens []string, group_id string) (
-	util.PaginatableList[Food], error, logger.Severity) {
+type FindFoodQuery struct {
+	util.QueryPagination
+	Tokens  []string
+	Id      string
+	GroupId string
+	Request *http.Request
+}
 
+func FindFoods(q FindFoodQuery) (util.PaginatableList[Food], error, logger.Severity) {
 	list := util.PaginatableList[Food]{}
-	pagination := util.PaginationExtractFromPostForm(r)
 
-	binds := make([]Bindable, 4)
+	binds := make([]Bindable, 5)
 
 	combinedTokens := ""
 
-	strings.Join(tokens, " ")
-	for _, title := range tokens {
+	strings.Join(q.Tokens, " ")
+	for _, title := range q.Tokens {
 		var cnt = strings.Count(title, " ")
 		cnt += strings.Count(title, "\r")
 		cnt += strings.Count(title, "\n")
@@ -131,21 +138,27 @@ func FindGroupedFoodsByToken(r *http.Request, tokens []string, group_id string) 
 		combinedTokens += trimmed + "* "
 	}
 
-	if "" == combinedTokens {
-		return list, errors.New("NO_TOKENS"), logger.NOTICE
-	}
-
 	res, err, sev := ExecStmtResultNew()
-	defer res.ContainedDelete(container.Instance(r))
+	defer res.ContainedDelete(container.Instance(q.Request))
 
 	// limit
-	binds[0].Value = "10"
+	binds[0].Value = strconv.FormatUint(q.Limit, 10)
 	// page
-	binds[1].Value = strconv.FormatUint(pagination.PageNumber, 10)
+	binds[1].Value = strconv.FormatUint(q.PageNumber, 10)
 	// locale
 	binds[2].Value = DEFAULT_LOCALE_ID
 	// title
-	binds[3].Value = "{title}:(" + combinedTokens + ")"
+	if "" == combinedTokens {
+		binds[3].IsNull = true
+	} else {
+		binds[3].Value = "{title}:(" + combinedTokens + ")"
+	}
+	// id
+	if "" == q.Id {
+		binds[4].IsNull = true
+	} else {
+		binds[4].Value = q.Id
+	}
 
 	err, sev = res.Bind2(binds)
 
@@ -166,11 +179,11 @@ func FindGroupedFoodsByToken(r *http.Request, tokens []string, group_id string) 
 	}
 
 	cnt, _ := strconv.ParseUint(res.At(0, 0), 10, 64)
-	list.Pagination.PageCurrent = pagination.PageNumber + 1
+	list.Pagination.PageCurrent = q.PageNumber + 1
 	list.Pagination.Count = cnt
-	list.Pagination.PageMax = uint64(math.Ceil(float64(cnt) / float64(pagination.Limit)))
+	list.Pagination.PageMax = uint64(math.Ceil(float64(cnt) / float64(q.Limit)))
 	list.Values = make([]Food, sz-1)
-	list.Q = strings.Join(tokens, " ")
+	list.Q = strings.Join(q.Tokens, " ")
 
 	for i := range sz - 1 {
 		j := uint(i + 1)
@@ -180,12 +193,13 @@ func FindGroupedFoodsByToken(r *http.Request, tokens []string, group_id string) 
 			PrepTime:        res.At(j, 2),
 			TopNutrient:     res.At(j, 3),
 			IngredientsMass: res.At(j, 4),
-			GroupId: group_id,
+			CalibratedMass:  res.At(j, 5),
+			GroupId:         q.GroupId,
 		}
 		list.Values[i] = item
 
 		cache.Set(CACHE_FOOD, item.Id, item)
 	}
 
-	return list, err, sev
+	return list, nil, logger.NOTICE
 }

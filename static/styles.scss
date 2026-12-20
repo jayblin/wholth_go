@@ -567,23 +567,14 @@ details {
 }
 
 #food-post-form {
-  .calibration {
-    border-radius: var(--s-b-r);
-    border: 1px solid color.$primary-c;
+  #calibration {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: spacing.$sm;
 
-    summary {
-      text-align: center;
-
-      &::marker {
-        font-size: 1.3em;
-      }
-    }
-
-    & > div {
-      display:flex;
-      gap: spacing.$sm;
-      flex-wrap: wrap;
-      padding: 0 spacing.$md spacing.$md spacing.$md;
+    input[type="number"] {
+      width: 10ch;
     }
   }
 

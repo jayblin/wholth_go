@@ -146,6 +146,10 @@ func QueryPaginationExtract(u *url.URL) QueryPagination {
 	return result
 }
 
+func PaginationExtractFromUrl(r *http.Request) QueryPagination {
+	return QueryPaginationExtract(r.URL)
+}
+
 func PaginationExtractFromPostForm(r *http.Request) QueryPagination {
 	result := QueryPagination{}
 

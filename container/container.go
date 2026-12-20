@@ -30,18 +30,59 @@ func randSeq(n int) string {
 }
 
 func ContainerMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	// time.Now().UnixNano()
+	return http.HandlerFunc(func(w http.ResponseWriter, _r *http.Request) {
+		// tag := fmt.Sprintf(
+		// 	"%d;%d",
+		// 	time.Now().UnixNano(),
+		// 	r.RemoteAddr,
+		// )
 		cont := Container{
-			Tag: randSeq(16),
+			Tag: randSeq(5),
+			// Tag:
 			// Breadcrumbs: make([]string, 0),
+			LogCount: 0,
 		}
-		ctx := context.WithValue(r.Context(), ContainerKey, cont)
+		ctx := context.WithValue(_r.Context(), ContainerKey, cont)
 
-		next.ServeHTTP(w, r.WithContext(ctx))
+		r := _r.WithContext(ctx)
+		debug := os.Getenv("DEBUG")
+		if "" != debug {
+			Log(r, logger.NOTICE, "<<<REQUEST_START>>>")
+			Log(r, logger.DEBUG, r.RequestURI)
+			Log(r, logger.DEBUG, r.Method)
+			Log(r, logger.DEBUG, r.RemoteAddr)
+
+			if "POST" == r.Method || "PATCH" == r.Method || "PUT" == r.Method || "DELETE" == r.Method {
+				r.ParseForm()
+
+				Log(r, logger.DEBUG, r.Form.Encode())
+
+				// body := make([]byte, 1024*1024)
+				//
+				// n, err := r.Body.Read(body)
+				//
+				// if nil != err {
+				// 	Log(r, logger.DEBUG, "<<<BODY_READ_ERROR>>>", err)
+				// } else if n > 0 {
+				// 	Log(r, logger.DEBUG, string(body[:]))
+				// }
+			}
+		}
+
+		next.ServeHTTP(w, r)
+
+		if "" != debug {
+			Log(r, logger.NOTICE, "<<<REQUEST_END>>>")
+		}
 	})
 }
 
 func Instance(r *http.Request) *Container {
+	if nil == r {
+		return nil
+	}
+
 	val, ok := r.Context().Value(ContainerKey).(Container)
 
 	if ok {

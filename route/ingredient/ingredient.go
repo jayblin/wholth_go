@@ -242,7 +242,7 @@ func HttpGetIngredient(w http.ResponseWriter, r *http.Request) {
 	if "" != group_id {
 		suggestion_template = "templates/ingredient/get/suggestion/as_grouped.html"
 
-		for i,_ := range htmlPage.Values {
+		for i, _ := range htmlPage.Values {
 			htmlPage.Values[i].GroupId = group_id
 		}
 	}
@@ -302,9 +302,9 @@ func HttpPostIngredientMultiGet(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
-		// if "" == strings.Trim(tokens[len(tokens)-1], " \r\n") {
-		// 	continue
-		// }
+		if "" == strings.Trim(tokens[len(tokens)-1], " \r\n") {
+			continue
+		}
 
 		var mass = uint64(0)
 
@@ -315,11 +315,15 @@ func HttpPostIngredientMultiGet(w http.ResponseWriter, r *http.Request) {
 			tokens = tokens[:len(tokens)-1]
 		}
 
-		list, err, _ := wholth.FindGroupedFoodsByToken(r, tokens, strconv.FormatUint(i-1, 10))
-
-		if nil != err && err.Error() == "NO_TOKENS" {
+		if len(tokens) == 0 {
 			continue
 		}
+
+		list, err, _ := wholth.FindFoods(wholth.FindFoodQuery{
+			QueryPagination: util.PaginationExtractFromPostForm(r),
+			Tokens:          tokens,
+			GroupId:         strconv.FormatUint(i-1, 10),
+		})
 
 		element := MapElement{
 			PaginatableList: list,

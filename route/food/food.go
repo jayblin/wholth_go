@@ -3,6 +3,7 @@ package food
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	// "net/url"
@@ -36,42 +37,23 @@ func HttpGetFood(w http.ResponseWriter, r *http.Request) {
 		limit = 50
 	}
 
-	var wpage, wpageErr = wholth.FoodPageNew(uint64(limit))
-
-	defer wpage.Close()
-
-	if nil != wpageErr {
-		logger.Alert(wpageErr.Error())
-		w.Write([]byte(wpageErr.Error()))
-		return
+	query := wholth.FindFoodQuery{
+		QueryPagination: util.PaginationExtractFromUrl(r),
 	}
 
 	q := r.URL.Query()
-	food_q := util.ModifyQueryForSearch(q.Get("q"))
+	food_q := q.Get("q")
 
 	if "" != food_q {
-		wpage.SetTitle(food_q)
+		query.Tokens = strings.SplitN(food_q, " ", 10)
 	}
 
-	page_number, page_number_err := strconv.Atoi(r.URL.Query().Get("page_number"))
+	// TODO ALERT
+	list, _, _ := wholth.FindFoods(query)
 
-	if nil == page_number_err && (page_number-1) >= 0 {
-		wpage.SkipTo(page_number - 1)
-	}
-
-	wpage.Fetch()
-
-	size := wpage.Size()
-
-	var values = make([]wholth.Food, size)
-
-	for i := range size {
-		values[i] = wpage.At(i)
-	}
 	page := ListFoodsPage{}
 	page.Q = food_q
-	page.Values = values
-	page.Pagination = wpage.Pagination()
+	page.PaginatableList = list
 
 	page.SearchForm.Id = wholth.FORM_FOOD_LIST
 	page.SearchForm.Action = wholth.ROUTE_FOOD_LIST
@@ -125,31 +107,6 @@ func HttpGetFood(w http.ResponseWriter, r *http.Request) {
 			"templates/nutrient/list_item.html",
 		)
 	}
-}
-
-func FindFood(foodId string) wholth.Food {
-	result := wholth.Food{}
-
-	var wpage, wpageErr = wholth.FoodPageNew(1)
-
-	defer wpage.Close()
-
-	if nil != wpageErr {
-		return result
-	}
-
-	wpage.SetId(foodId)
-
-	wpage.Fetch()
-
-	size := wpage.Size()
-
-	if 0 == size {
-		// w.WriteHeader(http.StatusNotFound)
-		return result
-	}
-
-	return wpage.At(0)
 }
 
 func findRecipeStep(foodId string) wholth.RecipeStep {
@@ -210,7 +167,7 @@ func findIngredients(foodId string) util.PaginatableList[wholth.Ingredient] {
 // todo add pagination
 // todo query
 func findFoodNutrients(foodId string) util.PaginatableList[wholth.FoodNutrient] {
-	var wpage, wpageErr = wholth.FoodNutrientPageNew(50)
+	var wpage, wpageErr = wholth.FoodNutrientPageNew(100)
 
 	defer wpage.Close()
 
@@ -242,11 +199,16 @@ func findFoodNutrients(foodId string) util.PaginatableList[wholth.FoodNutrient] 
 func fetchPostFoodsFormFromDb(foodId string) (wholth.PostFoodsForm, int) {
 	form := wholth.PostFoodsFormDefault()
 
-	food := FindFood(foodId)
+	list, err, _ := wholth.FindFoods(wholth.FindFoodQuery{
+		QueryPagination: util.QueryPagination{Limit: 1, PageNumber: 0},
+		Id:              foodId,
+	})
 
-	if "" == food.Id {
+	if nil != err || 0 == len(list.Values) {
 		return form, http.StatusNotFound
 	}
+
+	food := list.Values[0]
 
 	form.Food = food
 	form.RecipeStep = findRecipeStep(food.Id)
@@ -392,7 +354,6 @@ func HttpGetRecipeIdCopy(w http.ResponseWriter, r *http.Request) {
 		time.Now().Unix(),
 	)
 	form.Food.Id = ""
-	form.Calibratee = defaultCalibratee()
 
 	page := ListFoodsPage{
 		HtmlPage: route.DefaultHtmlPage(r),
@@ -401,13 +362,6 @@ func HttpGetRecipeIdCopy(w http.ResponseWriter, r *http.Request) {
 	page.Meta.Title = "Копируем рецепт"
 
 	renderRecipeForm(w, r, &page)
-}
-
-func defaultCalibratee() wholth.Calibratee {
-	res := wholth.Calibratee{}
-	res.MassInitial = 0
-	res.MassResultant = 0
-	return res
 }
 
 type PagePostFoods struct {
@@ -438,15 +392,7 @@ func postFoodsFormFromRequest(r *http.Request) wholth.PostFoodsForm {
 	result.Ingredients.Values = ingredient.IngredientsFromRequest(r.PostForm)
 	result.Nutrients.Values = nutrient.FoodNutrientsFromRequest(r.PostForm)
 
-	result.Calibratee = defaultCalibratee()
-	calibrated_mass_initial, err := strconv.ParseFloat(r.PostForm.Get("calibrated_mass_initial"), 64)
-	if nil == err {
-		result.Calibratee.MassInitial = calibrated_mass_initial
-	}
-	calibrated_mass_resultant, err := strconv.ParseFloat(r.PostForm.Get("calibrated_mass_resultant"), 64)
-	if nil == err {
-		result.Calibratee.MassResultant = calibrated_mass_resultant
-	}
+	result.CalibratedMass = r.PostForm.Get("calibrated_mass")
 
 	return result
 }
@@ -455,24 +401,6 @@ func postDaFood(r *http.Request) *PagePostFoods {
 	page := PagePostFoodsDefault()
 	page.HtmlPage = route.DefaultHtmlPage(r)
 	page.PostForm = postFoodsFormFromRequest(r)
-
-	mass_initial := page.PostForm.Calibratee.MassInitial
-	mass_resultant := page.PostForm.Calibratee.MassResultant
-
-	if mass_initial > 0 && mass_resultant > 0 {
-		for i, nut := range page.PostForm.Nutrients.Values {
-			var value_resultant float64 = 0
-			// todo check on whole and scientific values
-			value_per_hecagram, err := strconv.ParseFloat(nut.Value, 64)
-			if nil == err {
-				value_initial := value_per_hecagram * mass_initial
-				value_resultant = value_initial / mass_resultant
-			}
-
-			page.PostForm.Nutrients.Values[i].Value = strconv.FormatFloat(value_resultant, 'f', -1, 64)
-		}
-
-	}
 
 	status, err := wholth.SaveFood(&page.PostForm)
 

@@ -62,18 +62,11 @@ func SetPasswordEncryptionSecret(secret string) {
 	C.wholth_app_password_encryption_secret(toStrView(secret))
 }
 
-type Calibratee struct {
-	// in grams
-	MassInitial float64
-	// in grams
-	MassResultant float64
-}
-
 type PostFoodsForm struct {
-	Food        Food
-	RecipeStep  RecipeStep
-	Calibratee  Calibratee
-	Ingredients struct {
+	Food           Food
+	RecipeStep     RecipeStep
+	CalibratedMass string
+	Ingredients    struct {
 		util.SearchForm
 		util.PaginatableList[Ingredient]
 	}
@@ -105,6 +98,7 @@ func saveBasics(buf *C.wholth_Buffer, form *PostFoodsForm) error {
 	food := C.wholth_entity_food_init()
 	food.id = toStrView(form.Food.Id)
 	food.title = toStrView(form.Food.Title)
+	food.calibrated_mass = toStrView(form.CalibratedMass)
 
 	// if (svs[2].size > 0) {
 	// 	food.description = svs[2]
@@ -386,8 +380,6 @@ func saveIngredients(buf *C.wholth_Buffer, form *PostFoodsForm) error {
 	step := C.wholth_entity_recipe_step_init()
 	step.id = toStrView(form.RecipeStep.Id)
 
-	var shouldRecalcNutrients = len(form.Ingredients.Values) > 0
-
 	for i := range form.Ingredients.Values {
 		ing := C.wholth_entity_ingredient_init()
 		ing.id = toStrView(form.Ingredients.Values[i].Id)
@@ -405,23 +397,38 @@ func saveIngredients(buf *C.wholth_Buffer, form *PostFoodsForm) error {
 		if !C.wholth_error_ok(&err) {
 			form.Ingredients.Values[i].Status.Alias = "error"
 			form.Ingredients.Values[i].Status.Message = toStr(err.message)
-			shouldRecalcNutrients = false
 		} else {
 			form.Ingredients.Values[i].Id = toStr(ing.id)
 		}
 	}
 
-	if shouldRecalcNutrients {
-		err := C.wholth_em_food_nutrient_update_important(&food, buf)
+	return nil
+}
 
-		if !C.wholth_error_ok(&err) {
-			return errors.New("Ошибка при обновлении основных нутриентов на основе ингредиентов: " + toStr(err.message))
-		}
-	} else if len(form.Ingredients.Values) > 0 {
-		return errors.New("Не удалось сохранить ингридиенты!")
+func recalcNutrients(form *PostFoodsForm) error {
+	if form.Food.Id == "" {
+		return errors.New("Не удалось пересчитать нутриенты, т.к. не указан ИД еды!")
 	}
 
-	return nil
+	stmt, _, _ := ExecStmtResultNew()
+
+	defer stmt.Delete()
+
+	binds := make([]Bindable, 1)
+
+	// food_id
+	binds[0].Value = form.Food.Id
+
+	err, _ := stmt.Bind2(binds)
+
+	if nil != err {
+		return err
+	}
+
+	// ЗАМЕЧАНИЕ. Перерасчёт работает только для еды, у которой есть ингредиенты.
+	err, _ = stmt.Fetch("food_nutrients_recalc.sql")
+
+	return err
 }
 
 func SaveFood(form *PostFoodsForm) (string, error) {
@@ -447,7 +454,9 @@ func SaveFood(form *PostFoodsForm) (string, error) {
 
 	errIngredients := saveIngredients(scratch, form)
 
-	err = errors.Join(err, errNutrients, errSteps, errIngredients)
+	errRecalcNuts := recalcNutrients(form)
+
+	err = errors.Join(err, errNutrients, errSteps, errIngredients, errRecalcNuts)
 
 	if nil != err {
 		return "warning", err

@@ -422,9 +422,9 @@ func HttpPostConsumptionLogFoodMultiGet(w http.ResponseWriter, r *http.Request) 
 			continue
 		}
 
-		// if "" == strings.Trim(tokens[len(tokens)-1], " \r\n") {
-		// 	continue
-		// }
+		if "" == strings.Trim(tokens[len(tokens)-1], " \r\n") {
+			continue
+		}
 
 		var mass = uint64(0)
 
@@ -435,11 +435,15 @@ func HttpPostConsumptionLogFoodMultiGet(w http.ResponseWriter, r *http.Request) 
 			tokens = tokens[:len(tokens)-1]
 		}
 
-		list, err, _ := wholth.FindGroupedFoodsByToken(r, tokens, strconv.FormatUint(i-1, 10))
-
-		if nil != err && err.Error() == "NO_TOKENS" {
+		if len(tokens) == 0 {
 			continue
 		}
+
+		list, err, _ := wholth.FindFoods(wholth.FindFoodQuery{
+			QueryPagination: util.PaginationExtractFromPostForm(r),
+			Tokens:          tokens,
+			GroupId:         strconv.FormatUint(i-1, 10),
+		})
 
 		element := MapElement{
 			PaginatableList: list,

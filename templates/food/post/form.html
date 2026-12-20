@@ -37,29 +37,29 @@
         </label>
         <input type="hidden" name="food_id" value="{{.PostForm.Food.Id}}" >
     </fieldset>
-    <details class="calibration">
-        <summary>Калибровать рецепт после терм. обработки</summary>
+    <fieldset id="calibration">
+        <!-- <legend>Калибровать рецепт после терм. обработки</legend> -->
         <div>
-            <label for="calibrated_mass_initial">Масса до обработки</label>
-            <input
-                type="number"
-                name="calibrated_mass_initial"
-                {{/* inputmode="numeric" */}}
-                min="0"
-                step="any"
-            >
-            <pre>гр.</pre>
-            <label for="calibrated_mass_resultant">Масса после обработки</label>
-            <input
-                type="number"
-                name="calibrated_mass_resultant"
-                {{/* inputmode="numeric" */}}
-                min="0"
-                step="any"
-            >
-            <pre>гр.</pre>
+            <label>
+                Масса после обработки
+                <pre>гр.</pre>
+                <input
+                    type="number"
+                    name="calibrated_mass"
+                    min="0"
+                    step="any"
+                    disabled
+                    value="{{.PostForm.Food.CalibratedMass}}"
+                    autocomplete="off"
+                >
+            </label>
         </div>
-    </details>
+        <input
+            type="checkbox"
+            oninput="disableSiblings(event)"
+            autocomplete="off"
+        >
+    </fieldset>
     <fieldset
         id="recipe"
         {{if ne "" .PostForm.RecipeStep.Status.Alias}}
